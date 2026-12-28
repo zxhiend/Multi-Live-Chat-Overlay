@@ -1,10 +1,13 @@
 const $ = selector => document.querySelector(selector);
+const i18n = globalThis.OverlayI18n;
+const t = i18n.t;
 let total = 0;
 let startedAt = 0;
 let timer;
 let activeSources = [];
+let currentLanguage = 'en';
 
-const format = value => new Intl.NumberFormat('en-US', { notation: value >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(value || 0);
+const format = value => new Intl.NumberFormat(i18n.getLanguage() === 'id' ? 'id-ID' : 'en-US', { notation: value >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(value || 0);
 const platformName = { tiktok: 'TikTok', youtube: 'YouTube', twitch: 'Twitch' };
 
 function avatar(data, url = data.avatar) {
@@ -59,17 +62,19 @@ function renderPlatformStats() {
     const card = document.createElement('div'); card.className = `stat-card ${source.platform}`; card.dataset.sourceId = source.id;
     const title = document.createElement('strong'); title.textContent = `${platformName[source.platform]} · ${source.label}`;
     const values = document.createElement('div'); values.className = 'stat-values';
-    const viewers = document.createElement('span'); viewers.title = 'Current active viewers'; viewers.append('👁 ');
+    const viewers = document.createElement('span'); viewers.title = t('stats.viewersTitle'); viewers.append('👁 ');
     const viewerValue = document.createElement('b'); viewerValue.textContent = Number.isFinite(source.stats?.viewers) ? format(source.stats.viewers) : '—'; viewers.append(viewerValue);
     values.append(viewers);
     if (source.platform === 'tiktok' || source.platform === 'youtube') {
-      const likes = document.createElement('span'); likes.title = 'Total likes'; likes.append('♥ ');
+      const likes = document.createElement('span'); likes.title = t('stats.likesTitle'); likes.append('♥ ');
       const likeValue = document.createElement('b'); likeValue.textContent = Number.isFinite(source.stats?.likes) ? format(source.stats.likes) : '—'; likes.append(likeValue); values.append(likes);
     }
     card.append(title, values); return card;
   }));
   container.hidden = activeSources.length === 0;
 }
+
+const renderCount = () => { $('#count').textContent = t('footer.comments', { n: total }); };
 
 function addChat(data) {
   if (!data.comment) return;
@@ -81,8 +86,10 @@ function addChat(data) {
   const strong = document.createElement('b'); strong.textContent = data.nickname;
   const handle = document.createElement('span'); handle.textContent = data.username ? `@${data.username}` : '';
   name.append(strong, handle); body.append(name, richText(data.parts, data.comment)); item.append(avatar(data), body, badge(data.platform));
-  $('#feed').append(item); total += 1; $('#count').textContent = `${total} comments`; trimFeed();
+  $('#feed').append(item); total += 1; renderCount(); trimFeed();
 }
+
+const activityKeys = { gift: 'activity.gift', share: 'activity.share', follow: 'activity.follow', superchat: 'activity.superchat', membership: 'activity.membership', cheer: 'activity.cheer', subscription: 'activity.subscription' };
 
 function addActivity(data) {
   if (!data.nickname) return;
@@ -90,16 +97,12 @@ function addActivity(data) {
   const item = document.createElement('article'); item.className = `entry activity multi ${data.type}`;
   const body = document.createElement('div'); body.className = 'body';
   const text = document.createElement('p'); text.className = 'text';
-  const messages = {
-    gift: `${data.nickname} sent ${data.giftName} ×${data.amount}`,
-    share: `${data.nickname} shared the LIVE`,
-    follow: `${data.nickname} started following the host`,
-    superchat: `${data.nickname} sent a Super Chat ${data.amountText}`,
-    membership: `${data.nickname} became a member`,
-    cheer: `${data.nickname} sent ${data.amountText}${data.comment ? ` — ${data.comment}` : ''}`,
-    subscription: `${data.nickname} subscribed to the channel`
-  };
-  text.textContent = messages[data.type] || `${data.nickname}: ${data.comment || data.type}`;
+  const key = activityKeys[data.type];
+  let label = key
+    ? t(key, { nickname: data.nickname, giftName: data.giftName || '', amount: data.amount ?? '', amountText: data.amountText || '' })
+    : `${data.nickname}: ${data.comment || data.type}`;
+  if (data.type === 'cheer' && data.comment) label += ` — ${data.comment}`;
+  text.textContent = label;
   body.append(text);
   if (data.parts?.length) body.append(richText(data.parts, data.comment));
   if (data.stickerUrl) {
@@ -109,10 +112,9 @@ function addActivity(data) {
   $('#feed').append(item); trimFeed();
 }
 
-$('#platform').addEventListener('change', event => {
-  const hints = { tiktok: 'TikTok LIVE username or URL', youtube: 'LIVE URL, video ID, or channel ID', twitch: 'Twitch channel name or URL' };
-  $('#target').placeholder = hints[event.target.value];
-});
+const hintKeys = { tiktok: 'hint.tiktok', youtube: 'hint.youtube', twitch: 'hint.twitch' };
+const updateHint = () => { $('#target').placeholder = t(hintKeys[$('#platform').value] || 'setup.placeholder'); };
+$('#platform').addEventListener('change', updateHint);
 
 $('#form').addEventListener('submit', async event => {
   event.preventDefault(); $('#error').textContent = ''; $('#connect').disabled = true;
@@ -122,23 +124,24 @@ $('#form').addEventListener('submit', async event => {
   else { $('#target').value = ''; $('#setup').classList.add('collapsed'); }
 });
 
-window.overlay.onSources(sources => {
+function renderSources(sources) {
   activeSources = sources;
   const container = $('#sources');
   container.replaceChildren(...sources.map(source => {
     const pill = document.createElement('div'); pill.className = `source-pill ${source.platform}`;
     const text = document.createElement('span'); text.textContent = `${platformName[source.platform]} · ${source.label}`;
-    const close = document.createElement('button'); close.textContent = '×'; close.title = 'Disconnect source'; close.onclick = () => window.overlay.disconnect(source.id);
+    const close = document.createElement('button'); close.textContent = '×'; close.title = t('source.disconnect'); close.onclick = () => window.overlay.disconnect(source.id);
     pill.append(text, close); return pill;
   }));
   const active = sources.length > 0;
   const status = $('#status'); status.className = `status ${active ? 'connected' : 'idle'}`;
-  status.querySelector('span').textContent = active ? `${sources.length} active streams` : 'No streams yet';
+  status.querySelector('span').textContent = active ? t('status.active', { n: sources.length }) : t('status.idle');
   $('#disconnect-all').hidden = !active;
   if (!active) { startedAt = 0; $('#top').hidden = true; }
   renderPlatformStats();
   ensureTimer(active);
-});
+}
+window.overlay.onSources(renderSources);
 
 window.overlay.onChat(addChat);
 window.overlay.onActivity(addActivity);
@@ -164,13 +167,19 @@ window.overlay.onNotice(data => { $('#error').textContent = data.text; });
 
 $('#gear').onclick = () => $('#settings').hidden = !$('#settings').hidden;
 $('#setup-toggle').onclick = () => $('#setup').classList.toggle('collapsed');
-async function showMobileInfo(info) { if (info?.url) $('#mobile-url').textContent = info.url; }
+let lastMobileInfo = null;
+async function showMobileInfo(info) {
+  if (!info) return;
+  lastMobileInfo = info;
+  if (info.url) $('#mobile-url').textContent = info.url;
+}
 window.overlay.getMobileInfo().then(showMobileInfo);
 window.overlay.onMobileInfo(showMobileInfo);
-$('#copy-mobile-url').onclick = async () => { try { await navigator.clipboard.writeText($('#mobile-url').textContent); $('#copy-mobile-url').textContent = 'Copied'; setTimeout(() => $('#copy-mobile-url').textContent = 'Copy link', 1200); } catch {} };
+$('#copy-mobile-url').onclick = async () => { try { await navigator.clipboard.writeText($('#mobile-url').textContent); $('#copy-mobile-url').textContent = t('settings.copied'); setTimeout(() => $('#copy-mobile-url').textContent = t('settings.copy'), 1200); } catch {} };
 $('#settings-close').onclick = () => $('#settings').hidden = true;
 const SETTINGS_KEY = 'overlaySettings';
 const settingsInputs = { size: $('#font'), opacity: $('#opacity'), uiOpacity: $('#ui-opacity') };
+const languageSelect = $('#language');
 
 function applySettings() {
   const size = Number(settingsInputs.size.value) || 16;
@@ -180,20 +189,35 @@ function applySettings() {
   style.setProperty('--size', `${size}px`);
   style.setProperty('--opacity', opacity / 100);
   style.setProperty('--ui-opacity', uiOpacity / 100);
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ size, opacity, uiOpacity })); } catch {}
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ size, opacity, uiOpacity, language: currentLanguage })); } catch {}
+}
+
+function applyLanguage(language, persist = true) {
+  currentLanguage = i18n.setLanguage(language);
+  languageSelect.value = currentLanguage;
+  i18n.apply();
+  window.overlay.setLanguage(currentLanguage);
+  if (lastMobileInfo?.url) $('#mobile-url').textContent = lastMobileInfo.url;
+  if ($('#join').hidden) $('#join-name').textContent = t('join.defaultName');
+  renderCount();
+  updateHint();
+  renderSources(activeSources);
+  if (persist) applySettings();
 }
 
 function loadSettings() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
-    if (Number.isFinite(saved.size)) settingsInputs.size.value = saved.size;
-    if (Number.isFinite(saved.opacity)) settingsInputs.opacity.value = saved.opacity;
-    if (Number.isFinite(saved.uiOpacity)) settingsInputs.uiOpacity.value = saved.uiOpacity;
-  } catch {}
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch {}
+  if (Number.isFinite(saved.size)) settingsInputs.size.value = saved.size;
+  if (Number.isFinite(saved.opacity)) settingsInputs.opacity.value = saved.opacity;
+  if (Number.isFinite(saved.uiOpacity)) settingsInputs.uiOpacity.value = saved.uiOpacity;
+  currentLanguage = saved.language === 'id' ? 'id' : 'en';
   applySettings();
+  applyLanguage(currentLanguage, false);
 }
 
 Object.values(settingsInputs).forEach(input => { input.oninput = applySettings; });
+languageSelect.onchange = event => applyLanguage(event.target.value);
 window.overlay.onSettingsNudge(({ key, delta }) => {
   const input = settingsInputs[key];
   if (!input) return;

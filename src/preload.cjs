@@ -19,5 +19,6 @@ contextBridge.exposeInMainWorld('overlay', {
   minimize: () => ipcRenderer.send('window:minimize'),
   clickThrough: enabled => ipcRenderer.send('window:click-through', enabled),
   alwaysOnTop: enabled => ipcRenderer.send('window:top', enabled),
-  setSize: preset => ipcRenderer.send('window:size', preset)
+  setSize: preset => ipcRenderer.send('window:size', preset),
+  setLanguage: language => ipcRenderer.send('settings:language', language)
 });

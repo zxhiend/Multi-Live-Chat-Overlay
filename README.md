@@ -16,7 +16,7 @@ English fork: **[zxhiend/Tiktok-Live-Chat-Overlay-English](https://github.com/zx
 
 ---
 
-> **This is an English fork.** This repository is a fork of [`rizkif-com/Tiktok-Live-Chat-Overlay`](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay) that adds English language support plus a few overlay customization improvements. The overlay interface, notifications, error messages, and this README have been translated from Indonesian to English. The original app and all credit belong to **Rizki Fadhillah**.
+> **This is an English fork.** This repository is a fork of [`rizkif-com/Tiktok-Live-Chat-Overlay`](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay) that makes the app bilingual — English (default) and the original Indonesian are both selectable in Settings — plus a few overlay customization improvements. The original app and all credit belong to **Rizki Fadhillah**.
 
 ## About the app
 
@@ -28,7 +28,7 @@ The app can connect multiple TikTok, YouTube, and Twitch sources at the same tim
 
 ### 🍴 Added by this fork
 
-- 🌐 English interface, notifications, error messages, and documentation
+- 🌐 Multi-language interface — English (default) and Bahasa Indonesia selectable under Settings → Language; covers UI labels, notifications, error messages, number formatting, and the document language
 - 🎚️ Separate **Background opacity** and **Pinned opacity** sliders; pinned opacity controls the title bar, stats, top viewers, join ticker, and footer while click-through is active
 - 📍 **Pinned** badge in the title bar while click-through (pin) mode is active
 - 🖲️ `Ctrl` + `Shift` + mouse wheel scrolls the chat while pinned, pausing auto-follow when scrolled up
@@ -138,6 +138,8 @@ npm run start:lite -- --twitch rizkif
 
 On Windows the same arguments can also be passed through `Jalankan Lite.cmd`. Press `Ctrl+C` to stop the service.
 
+Lite mode shares the same dictionaries: set `OVERLAY_LANG=id` to get Indonesian messages (default is `en`).
+
 ## 📦 Building the portable EXE
 
 ```powershell
@@ -245,19 +247,19 @@ For bug reports, include the app version, Windows version, the error message, an
 
 ## 🍴 Fork notes
 
-This fork is based on upstream and adds English language support plus a few overlay customization improvements:
+This fork is based on upstream and adds multi-language support plus a few overlay customization improvements:
 
-- UI labels, tooltips, placeholders, and status messages are in English (`src/index.html`, `src/renderer.js`).
-- Error messages, connection notices, and console output are in English (`src/main.js`, `src/lite-server.js`).
-- Numbers use the `en-US` locale, so compact counts render as `12.3K` rather than Indonesian formatting.
-- The HTML document language is set to `en`.
-- This README is fully translated, and `package.json` has an English description.
+- All UI labels, tooltips, placeholders, status messages, activity notifications, error messages, and connection notices are localized through `src/i18n.js`, with English and Indonesian dictionaries (identical key sets).
+- English is the default; the original Indonesian is still available through the **Language** selector in Overlay settings (or `OVERLAY_LANG=id` in Lite mode). The choice is saved with the other settings and sent to the main process so errors and notices use the same language.
+- Numbers follow the selected language (`en-US` renders `12.3K`, `id-ID` renders `12,3 rb`), and the `<html lang>` attribute follows the selection too.
+- Switching language updates the interface immediately; chat messages already on screen keep the wording they arrived with.
+- This README is in English, and `package.json` has an English description.
 - **Text size** now scales every text element (names, handles, badges, top viewers, stats, footer, settings) proportionally through derived CSS variables, instead of only chat messages.
 - **Background opacity** and the new **Pinned opacity** slider are separate controls; pinned opacity replaces the previously hardcoded 18% dimming of the title bar, status bar, top viewers, join ticker, and footer while click-through is active.
 - Opacity can be adjusted while pinned via `Ctrl` + `Shift` + arrow keys (only registered while click-through is on).
 - A **Pinned** badge appears in the title bar while click-through is active. It stays visible even when pinned opacity is set to 0% and collapses to an icon-only pin on narrow windows.
 - While click-through is active, `Ctrl` + `Shift` + mouse wheel scrolls the chat feed. This uses the global wheel hook from `uiohook-napi` (N-API prebuilds, no compiler needed), which is only started in pinned mode and stopped otherwise. Auto-follow pauses while you are scrolled up and resumes when you return to the bottom.
-- The three sliders are persisted in `localStorage` and restored on the next launch.
+- The three sliders and the selected language are persisted in `localStorage` and restored on the next launch.
 - Script names such as `Jalankan.cmd` keep their original names, and internal platform keys (`tiktok`, `youtube`, `twitch`) are unchanged.
 
 Upstream repository: [`rizkif-com/Tiktok-Live-Chat-Overlay`](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay)
