@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Build output (electron-builder)
+# Ignore everything inside dist/ except portable .exe files, which are
+# committed on purpose so the app can be downloaded without building it.
+dist/*
+!dist/*.exe
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Misc
+*.local
+*.tmp
+
