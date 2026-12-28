@@ -10,7 +10,7 @@
 
 Created by **Rizki Fadhillah**
 
-English fork: **[zxhiend/Tiktok-Live-Chat-Overlay-English](https://github.com/zxhiend/Tiktok-Live-Chat-Overlay-English)**
+English fork: **[zxhiend/Multi-Live-Chat-Overlay](https://github.com/zxhiend/Multi-Live-Chat-Overlay)**
 
 </div>
 
@@ -112,8 +112,8 @@ Scrolling up pauses chat auto-follow; new messages keep queuing and the feed res
 ### Installation
 
 ```powershell
-git clone https://github.com/zxhiend/Tiktok-Live-Chat-Overlay-English.git
-cd Tiktok-Live-Chat-Overlay-English
+git clone https://github.com/zxhiend/Multi-Live-Chat-Overlay.git
+cd Multi-Live-Chat-Overlay
 npm install
 npm start
 ```
@@ -186,7 +186,7 @@ The Game Bar widget is the recommended solution for appearing above fullscreen g
 ## 📁 Project structure
 
 ```text
-tiktok-live-overlay/
+Multi-Live-Chat-Overlay/
 ├── src/
 │   ├── main.js         # Electron window and TikTok LIVE connection
 │   ├── preload.cjs     # Secure IPC bridge
