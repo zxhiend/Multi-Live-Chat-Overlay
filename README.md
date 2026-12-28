@@ -16,7 +16,7 @@ English fork: **[zxhiend/Tiktok-Live-Chat-Overlay-English](https://github.com/zx
 
 ---
 
-> **This is an English fork.** This repository is a fork of [`rizkif-com/Tiktok-Live-Chat-Overlay`](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay) that adds English language support. The overlay interface, notifications, error messages, and this README have been translated from Indonesian to English. The original app and all credit belong to **Rizki Fadhillah**.
+> **This is an English fork.** This repository is a fork of [`rizkif-com/Tiktok-Live-Chat-Overlay`](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay) that adds English language support plus a few overlay customization improvements. The overlay interface, notifications, error messages, and this README have been translated from Indonesian to English. The original app and all credit belong to **Rizki Fadhillah**.
 
 ## About the app
 
@@ -26,7 +26,18 @@ The app can connect multiple TikTok, YouTube, and Twitch sources at the same tim
 
 ## ✨ Features
 
-- 🌐 English interface, notifications, error messages, and documentation (added by this fork)
+### 🍴 Added by this fork
+
+- 🌐 English interface, notifications, error messages, and documentation
+- 🎚️ Separate **Background opacity** and **Pinned opacity** sliders; pinned opacity controls the title bar, stats, top viewers, join ticker, and footer while click-through is active
+- 📍 **Pinned** badge in the title bar while click-through (pin) mode is active
+- 🖲️ `Ctrl` + `Shift` + mouse wheel scrolls the chat while pinned, pausing auto-follow when scrolled up
+- ⌨️ `Ctrl` + `Shift` + arrow keys adjust both opacities while pinned
+- 🔤 Text size scales chat **and** interface text together (names, handles, badges, top viewers, stats, footer, settings)
+- 💾 Text size and opacity settings are saved and restored on the next launch
+
+### ⬆️ From the original app (upstream)
+
 - 💬 Combines several LIVE chats in real time
 - 🎵 Supports TikTok LIVE
 - ▶️ Supports YouTube Live without an API key
@@ -47,12 +58,10 @@ The app can connect multiple TikTok, YouTube, and Twitch sources at the same tim
 - ➕ Notification when someone follows the host
 - 👋 Ticker for newly joined users without flooding the chat list
 - 📌 Always-on-top mode above other apps
-- 🪟 Transparent overlay with separate background opacity and pinned (click-through) opacity sliders
+- 🪟 Transparent overlay with adjustable opacity
 - 🖱️ Click-through mode for use over games
-- 📌 Pinned badge in the title bar while click-through (pin) mode is active
-- 🖲️ `Ctrl` + `Shift` + mouse wheel scrolls the chat while pinned
 - 📐 Small, medium, and large window sizes, plus manual resize
-- 🔤 Adjustable text size that scales chat and interface text together
+- 🔤 Adjustable text size
 - 🪶 Lite mode without Chromium, with idle RAM usage under 100 MB
 
 ## 📸 Preview
