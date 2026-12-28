@@ -16,7 +16,7 @@ English fork: **[zxhiend/Tiktok-Live-Chat-Overlay-English](https://github.com/zx
 
 ---
 
-> **This is an English fork.** This repository is a fork of [`rizkif-com/Tiktok-Live-Chat-Overlay`](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay) that makes the app bilingual — English (default) and the original Indonesian are both selectable in Settings — plus a few overlay customization improvements. The original app and all credit belong to **Rizki Fadhillah**.
+> **This is an English fork.** This repository is a fork of [`rizkif-com/Tiktok-Live-Chat-Overlay`](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay) that makes the app multilingual — English (default), Indonesian, and Japanese are selectable in Settings — plus a few overlay customization improvements. The original app and all credit belong to **Rizki Fadhillah**.
 
 ## About the app
 
@@ -28,7 +28,7 @@ The app can connect multiple TikTok, YouTube, and Twitch sources at the same tim
 
 ### 🍴 Added by this fork
 
-- 🌐 Multi-language interface — English (default) and Bahasa Indonesia selectable under Settings → Language; covers UI labels, notifications, error messages, number formatting, and the document language
+- 🌐 Multi-language interface — English (default), Bahasa Indonesia, and 日本語 selectable under Settings → Language; covers UI labels, notifications, error messages, number formatting, and the document language
 - 🎚️ Separate **Background opacity** and **Pinned opacity** sliders; pinned opacity controls the title bar, stats, top viewers, join ticker, and footer while click-through is active
 - 📍 **Pinned** badge in the title bar while click-through (pin) mode is active
 - 🖲️ `Ctrl` + `Shift` + mouse wheel scrolls the chat while pinned, pausing auto-follow when scrolled up
@@ -138,7 +138,7 @@ npm run start:lite -- --twitch rizkif
 
 On Windows the same arguments can also be passed through `Jalankan Lite.cmd`. Press `Ctrl+C` to stop the service.
 
-Lite mode shares the same dictionaries: set `OVERLAY_LANG=id` to get Indonesian messages (default is `en`).
+Lite mode shares the same dictionaries: set `OVERLAY_LANG` to `en`, `id`, or `ja` (default is `en`), for example `OVERLAY_LANG=ja`.
 
 ## 📦 Building the portable EXE
 
@@ -249,9 +249,9 @@ For bug reports, include the app version, Windows version, the error message, an
 
 This fork is based on upstream and adds multi-language support plus a few overlay customization improvements:
 
-- All UI labels, tooltips, placeholders, status messages, activity notifications, error messages, and connection notices are localized through `src/i18n.js`, with English and Indonesian dictionaries (identical key sets).
-- English is the default; the original Indonesian is still available through the **Language** selector in Overlay settings (or `OVERLAY_LANG=id` in Lite mode). The choice is saved with the other settings and sent to the main process so errors and notices use the same language.
-- Numbers follow the selected language (`en-US` renders `12.3K`, `id-ID` renders `12,3 rb`), and the `<html lang>` attribute follows the selection too.
+- All UI labels, tooltips, placeholders, status messages, activity notifications, error messages, and connection notices are localized through `src/i18n.js`, with English, Indonesian, and Japanese dictionaries (identical key sets).
+- English is the default; the original Indonesian and an added Japanese translation are available through the **Language** selector in Overlay settings (or `OVERLAY_LANG` in Lite mode: `en`, `id`, `ja`). The choice is saved with the other settings and sent to the main process so errors and notices use the same language.
+- Numbers follow the selected language (`en-US` renders `12.3K`, `id-ID` renders `12,3 rb`, `ja-JP` renders `1.2万`), and the `<html lang>` attribute follows the selection too.
 - Switching language updates the interface immediately; chat messages already on screen keep the wording they arrived with.
 - This README is in English, and `package.json` has an English description.
 - **Text size** now scales every text element (names, handles, badges, top viewers, stats, footer, settings) proportionally through derived CSS variables, instead of only chat messages.

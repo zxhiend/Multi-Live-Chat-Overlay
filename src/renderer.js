@@ -7,7 +7,7 @@ let timer;
 let activeSources = [];
 let currentLanguage = 'en';
 
-const format = value => new Intl.NumberFormat(i18n.getLanguage() === 'id' ? 'id-ID' : 'en-US', { notation: value >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(value || 0);
+const format = value => new Intl.NumberFormat(i18n.getLocale(), { notation: value >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(value || 0);
 const platformName = { tiktok: 'TikTok', youtube: 'YouTube', twitch: 'Twitch' };
 
 function avatar(data, url = data.avatar) {
@@ -211,7 +211,7 @@ function loadSettings() {
   if (Number.isFinite(saved.size)) settingsInputs.size.value = saved.size;
   if (Number.isFinite(saved.opacity)) settingsInputs.opacity.value = saved.opacity;
   if (Number.isFinite(saved.uiOpacity)) settingsInputs.uiOpacity.value = saved.uiOpacity;
-  currentLanguage = saved.language === 'id' ? 'id' : 'en';
+  currentLanguage = i18n.messages[saved.language] ? saved.language : 'en';
   applySettings();
   applyLanguage(currentLanguage, false);
 }

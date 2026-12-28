@@ -151,12 +151,90 @@
       'error.youtubeNotFoundShort': 'YouTube LIVE tidak ditemukan',
       'error.platformShort': 'Platform tidak didukung',
       'log.connected': '{platform}: {target} terhubung',
+    },
+    ja: {
+      'pinned.text': 'ピン留め',
+      'pinned.title': 'ピン留め: クリック透過が有効です (Ctrl + Shift + X で解除 · Ctrl + Shift + ホイールでチャットをスクロール)',
+      'setup.title': 'LIVE ソースを追加',
+      'setup.toggle': 'ソース欄を折りたたむ',
+      'setup.placeholder': 'LIVE のユーザー名または URL',
+      'setup.add': '追加',
+      'status.idle': 'ストリームはまだありません',
+      'status.active': '{n} 件のストリームが有効',
+      'top.label': 'TOP VIEWERS',
+      'join.suffix': 'が参加しました',
+      'join.defaultName': '視聴者',
+      'settings.title': 'オーバーレイ設定',
+      'settings.close': '設定を閉じる',
+      'settings.textSize': '文字サイズ',
+      'settings.textSizeTitle': 'チャットと UI の文字サイズをまとめて変更',
+      'settings.bgOpacity': '背景の不透明度',
+      'settings.bgOpacityTitle': 'オーバーレイパネルの背景の不透明度',
+      'settings.pinnedOpacity': 'ピン留め時の不透明度',
+      'settings.pinnedOpacityTitle': 'クリック透過が有効な間の、タイトルバー・統計・トップビューアー・参加通知・フッターの不透明度',
+      'settings.windowSize': 'ウィンドウサイズ',
+      'settings.small': '小',
+      'settings.medium': '中',
+      'settings.large': '大',
+      'settings.alwaysOnTop': '常に最前面',
+      'settings.clickThrough': 'クリック透過',
+      'settings.language': '言語',
+      'settings.languageTitle': '表示言語',
+      'settings.android': 'Android コンパニオン',
+      'settings.preparing': 'サーバーを準備中…',
+      'settings.copy': 'リンクをコピー',
+      'settings.copied': 'コピーしました',
+      'shortcuts.help': 'クリック透過: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> · オーバーレイ表示: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd><br>クリック透過中: 不透明度 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> · ピン留めの不透明度 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>→</kbd>/<kbd>←</kbd> · チャットをスクロール <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>ホイール</kbd>',
+      'empty.text': 'コメントがここに表示されます',
+      'footer.comments': 'コメント {n} 件',
+      'footer.resize': '↘ サイズ変更',
+      'footer.disconnectAll': 'すべて切断',
+      'stats.viewersTitle': '現在のアクティブ視聴者数',
+      'stats.likesTitle': 'いいね合計',
+      'source.disconnect': 'ソースを切断',
+      'hint.tiktok': 'TikTok LIVE のユーザー名または URL',
+      'hint.youtube': 'LIVE の URL、動画 ID、チャンネル ID',
+      'hint.twitch': 'Twitch のチャンネル名または URL',
+      'activity.gift': '{nickname} が {giftName} ×{amount} を送りました',
+      'activity.share': '{nickname} が LIVE をシェアしました',
+      'activity.follow': '{nickname} がホストをフォローしました',
+      'activity.superchat': '{nickname} が Super Chat {amountText} を送りました',
+      'activity.membership': '{nickname} がメンバーになりました',
+      'activity.cheer': '{nickname} が {amountText} を送りました',
+      'activity.subscription': '{nickname} がチャンネルに登録しました',
+      'error.tiktokUsername': 'TikTok のユーザー名を入力してください。',
+      'error.tiktokConnected': 'この TikTok LIVE はすでに接続されています。',
+      'notice.tiktokEnded': 'TikTok LIVE が終了しました',
+      'notice.tiktokDisconnected': 'TikTok との接続が切れました',
+      'error.youtubeTarget': 'YouTube LIVE の URL、動画 ID、またはチャンネル ID (UC で始まる) を入力してください。',
+      'error.youtubeHttp': 'YouTube が HTTP {status} を返しました。',
+      'label.youtubeChannel': 'YouTube チャンネル',
+      'error.youtubeNotLive': 'この YouTube 動画は LIVE ではありません。公開中の YouTube LIVE の URL を入力してください。',
+      'label.connecting': '接続中…',
+      'error.youtubeConnected': 'この YouTube LIVE はすでに接続されています。',
+      'notice.youtubeEnded': 'YouTube LIVE が終了しました',
+      'error.youtubeNotFound': 'YouTube LIVE が見つからないか、チャットが無効です。',
+      'error.twitchChannel': 'Twitch のチャンネル名または URL を入力してください。',
+      'error.twitchConnected': 'この Twitch チャンネルはすでに接続されています。',
+      'error.platform': 'このプラットフォームはまだ対応していません。',
+      'error.invalidToken': 'トークンが無効です',
+      'user.viewer': 'viewer',
+      'name.viewer': '視聴者',
+      'name.youtubeViewer': 'YouTube 視聴者',
+      'name.twitchViewer': 'Twitch 視聴者',
+      'error.youtubeInvalid': 'YouTube の URL/ID が無効です',
+      'error.youtubeNotLiveShort': 'この YouTube 動画は LIVE ではありません',
+      'error.youtubeNotFoundShort': 'YouTube LIVE が見つかりません',
+      'error.platformShort': 'このプラットフォームは未対応です',
+      'log.connected': '{platform}: {target} に接続しました',
     }
   };
   const languages = [
     { code: 'en', label: 'English' },
-    { code: 'id', label: 'Bahasa Indonesia' }
+    { code: 'id', label: 'Bahasa Indonesia' },
+    { code: 'ja', label: '日本語' }
   ];
+  const locales = { en: 'en-US', id: 'id-ID', ja: 'ja-JP' };
   let current = 'en';
 
   function t(key, vars) {
@@ -175,6 +253,10 @@
     return current;
   }
 
+  function getLocale() {
+    return locales[current] || 'en-US';
+  }
+
   function apply(scope = document) {
     scope.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = t(node.dataset.i18n); });
     scope.querySelectorAll('[data-i18n-html]').forEach(node => { node.innerHTML = t(node.dataset.i18nHtml); });
@@ -183,5 +265,5 @@
     if (scope === document) document.documentElement.lang = current;
   }
 
-  root.OverlayI18n = { messages, languages, t, setLanguage, getLanguage, apply };
+  root.OverlayI18n = { messages, languages, locales, t, setLanguage, getLanguage, getLocale, apply };
 })(globalThis);
