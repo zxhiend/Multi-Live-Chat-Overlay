@@ -202,7 +202,7 @@ loadSettings();
 $('#topmost').onchange = event => window.overlay.alwaysOnTop(event.target.checked);
 $('#passthrough').onchange = event => window.overlay.clickThrough(event.target.checked);
 document.querySelectorAll('[data-size]').forEach(button => button.onclick = () => window.overlay.setSize(button.dataset.size));
-window.overlay.onClickThroughState(enabled => { $('#passthrough').checked = enabled; document.body.classList.toggle('passthrough', enabled); if (enabled) $('#settings').hidden = true; });
+window.overlay.onClickThroughState(enabled => { $('#passthrough').checked = enabled; $('#pinned-indicator').hidden = !enabled; document.body.classList.toggle('passthrough', enabled); if (enabled) $('#settings').hidden = true; });
 $('#disconnect-all').onclick = () => window.overlay.disconnectAll();
 $('#min').onclick = () => window.overlay.minimize();
 $('#close').onclick = () => window.overlay.close();

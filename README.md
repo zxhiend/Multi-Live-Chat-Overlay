@@ -49,6 +49,7 @@ The app can connect multiple TikTok, YouTube, and Twitch sources at the same tim
 - 📌 Always-on-top mode above other apps
 - 🪟 Transparent overlay with separate background opacity and pinned (click-through) opacity sliders
 - 🖱️ Click-through mode for use over games
+- 📌 Pinned badge in the title bar while click-through (pin) mode is active
 - 📐 Small, medium, and large window sizes, plus manual resize
 - 🔤 Adjustable text size that scales chat and interface text together
 - 🪶 Lite mode without Chromium, with idle RAM usage under 100 MB
@@ -239,6 +240,7 @@ This fork is based on upstream and adds English language support plus a few over
 - **Text size** now scales every text element (names, handles, badges, top viewers, stats, footer, settings) proportionally through derived CSS variables, instead of only chat messages.
 - **Background opacity** and the new **Pinned opacity** slider are separate controls; pinned opacity replaces the previously hardcoded 18% dimming of the title bar, status bar, top viewers, join ticker, and footer while click-through is active.
 - Opacity can be adjusted while pinned via `Ctrl` + `Shift` + arrow keys (only registered while click-through is on).
+- A **Pinned** badge appears in the title bar while click-through is active. It stays visible even when pinned opacity is set to 0% and collapses to an icon-only pin on narrow windows.
 - The three sliders are persisted in `localStorage` and restored on the next launch.
 - Script names such as `Jalankan.cmd` keep their original names, and internal platform keys (`tiktok`, `youtube`, `twitch`) are unchanged.
 

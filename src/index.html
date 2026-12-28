@@ -5,7 +5,7 @@
   <title>Multi Live Chat Overlay</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="controls.css"><link rel="stylesheet" href="multi.css">
 </head><body>
 <main class="panel">
-  <header class="titlebar"><div class="brand"><i></i><b>LIVE</b><span id="duration">00:00:00</span></div><div class="creator-watermark">Rizki Fadhillah</div><div class="actions"><button id="min">—</button><button id="close">×</button></div></header>
+  <header class="titlebar"><div class="brand"><i></i><b>LIVE</b><span id="duration">00:00:00</span></div><div class="creator-watermark">Rizki Fadhillah</div><span id="pinned-indicator" class="pinned-indicator" hidden title="Pinned: click-through is active (Ctrl + Shift + X to turn it off)">📌 <span class="pin-text">Pinned</span></span><div class="actions"><button id="min">—</button><button id="close">×</button></div></header>
   <section id="setup" class="setup"><div class="setup-head"><label>Add LIVE source</label><button id="setup-toggle" title="Minimize source section">⌃</button></div><div id="setup-content"><form id="form"><div class="source-form"><select id="platform"><option value="tiktok">TikTok</option><option value="youtube">YouTube</option><option value="twitch">Twitch</option></select><input id="target" placeholder="LIVE username or URL" required><button id="connect">Add</button></div><p id="error"></p></form><div id="sources" class="sources"></div></div></section>
   <section class="statusbar"><div id="status" class="status idle"><i></i><span>No streams yet</span></div><button id="gear">⚙</button></section>
   <section id="platform-stats" class="platform-stats" hidden></section>
