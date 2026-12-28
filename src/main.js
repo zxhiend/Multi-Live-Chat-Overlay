@@ -128,6 +128,7 @@ function setClickThrough(enabled) {
   win?.setIgnoreMouseEvents(clickThrough, { forward: true });
   send('window:click-through-state', clickThrough);
   syncOpacityShortcuts(clickThrough);
+  syncScrollHook(clickThrough);
 }
 
 // While click-through is active the window ignores the mouse, so the settings
@@ -146,6 +147,40 @@ function syncOpacityShortcuts(enabled) {
       if (win && !win.isDestroyed()) win.webContents.send('settings:nudge', { key, delta });
     });
   }
+}
+
+// While click-through is active the window ignores mouse events, so wheel input
+// goes to the app underneath. A global wheel hook lets Ctrl+Shift+wheel scroll
+// the chat anyway; it is started only while click-through is enabled.
+let scrollHookModule = null;
+let scrollHookStarted = false;
+
+function stopScrollHook() {
+  if (!scrollHookModule || !scrollHookStarted) return;
+  try { scrollHookModule.uIOhook.stop(); } catch {}
+  scrollHookStarted = false;
+}
+
+async function syncScrollHook(enabled) {
+  if (!enabled) { stopScrollHook(); return; }
+  if (!scrollHookModule) {
+    try {
+      const mod = await import('uiohook-napi');
+      const vertical = mod.WheelDirection?.VERTICAL ?? 3;
+      mod.uIOhook.on('wheel', event => {
+        if (!clickThrough || !event.ctrlKey || !event.shiftKey || event.direction !== vertical) return;
+        const lines = Number(event.rotation || 0) * Number(event.amount || 1);
+        if (lines && win && !win.isDestroyed()) win.webContents.send('chat:scroll', { lines });
+      });
+      scrollHookModule = mod;
+    } catch (error) {
+      console.warn('Global scroll hook unavailable:', error?.message || error);
+      return;
+    }
+  }
+  if (!clickThrough || scrollHookStarted) return;
+  scrollHookModule.uIOhook.start();
+  scrollHookStarted = true;
 }
 
 function setWindowSize(preset) {
@@ -403,5 +438,5 @@ app.whenReady().then(() => {
   globalShortcut.register('CommandOrControl+Shift+X', () => setClickThrough(!clickThrough));
   globalShortcut.register('CommandOrControl+Shift+O', reinforceOverlay);
 });
-app.on('will-quit', () => globalShortcut.unregisterAll());
+app.on('will-quit', () => { globalShortcut.unregisterAll(); stopScrollHook(); });
 app.on('window-all-closed', () => { disconnectAll(); if (process.platform !== 'darwin') app.quit(); });

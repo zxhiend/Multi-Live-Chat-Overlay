@@ -5,7 +5,7 @@
   <title>Multi Live Chat Overlay</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="controls.css"><link rel="stylesheet" href="multi.css">
 </head><body>
 <main class="panel">
-  <header class="titlebar"><div class="brand"><i></i><b>LIVE</b><span id="duration">00:00:00</span></div><div class="creator-watermark">Rizki Fadhillah</div><span id="pinned-indicator" class="pinned-indicator" hidden title="Pinned: click-through is active (Ctrl + Shift + X to turn it off)">📌 <span class="pin-text">Pinned</span></span><div class="actions"><button id="min">—</button><button id="close">×</button></div></header>
+  <header class="titlebar"><div class="brand"><i></i><b>LIVE</b><span id="duration">00:00:00</span></div><div class="creator-watermark">Rizki Fadhillah</div><span id="pinned-indicator" class="pinned-indicator" hidden title="Pinned: click-through is active (Ctrl + Shift + X to turn it off · Ctrl + Shift + wheel scrolls chat)">📌 <span class="pin-text">Pinned</span></span><div class="actions"><button id="min">—</button><button id="close">×</button></div></header>
   <section id="setup" class="setup"><div class="setup-head"><label>Add LIVE source</label><button id="setup-toggle" title="Minimize source section">⌃</button></div><div id="setup-content"><form id="form"><div class="source-form"><select id="platform"><option value="tiktok">TikTok</option><option value="youtube">YouTube</option><option value="twitch">Twitch</option></select><input id="target" placeholder="LIVE username or URL" required><button id="connect">Add</button></div><p id="error"></p></form><div id="sources" class="sources"></div></div></section>
   <section class="statusbar"><div id="status" class="status idle"><i></i><span>No streams yet</span></div><button id="gear">⚙</button></section>
   <section id="platform-stats" class="platform-stats" hidden></section>
@@ -19,7 +19,7 @@
     <div class="size-setting"><span>Window size</span><div><button data-size="small">Small</button><button data-size="medium">Medium</button><button data-size="large">Large</button></div></div>
     <label>Always on top <input id="topmost" type="checkbox" checked></label>
     <label>Click-through <input id="passthrough" type="checkbox"></label>
-    <p class="shortcut-help">Click-through: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> · Show overlay: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd><br>While click-through: opacity <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> · pinned opacity <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>→</kbd>/<kbd>←</kbd></p>
+    <p class="shortcut-help">Click-through: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> · Show overlay: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd><br>While click-through: opacity <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> · pinned opacity <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>→</kbd>/<kbd>←</kbd> · scroll chat <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>wheel</kbd></p>
     <div class="mobile-link"><span>Android companion</span><code id="mobile-url">Preparing server…</code><button id="copy-mobile-url">Copy link</button></div>
   </section>
   <section id="feed" class="feed"><div id="empty" class="empty"><strong>•••</strong><p>Comments will appear here</p></div></section>

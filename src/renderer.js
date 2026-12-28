@@ -20,9 +20,12 @@ function badge(platform) {
   return element;
 }
 
+let followFeed = true;
+
 function trimFeed() {
-  while ($('#feed').children.length > 60) $('#feed').firstElementChild.remove();
-  $('#feed').scrollTop = $('#feed').scrollHeight;
+  const feed = $('#feed');
+  while (feed.children.length > 60) feed.firstElementChild.remove();
+  if (followFeed) feed.scrollTo({ top: feed.scrollHeight, behavior: 'instant' });
 }
 
 function richText(parts, fallback) {
@@ -202,6 +205,15 @@ loadSettings();
 $('#topmost').onchange = event => window.overlay.alwaysOnTop(event.target.checked);
 $('#passthrough').onchange = event => window.overlay.clickThrough(event.target.checked);
 document.querySelectorAll('[data-size]').forEach(button => button.onclick = () => window.overlay.setSize(button.dataset.size));
+$('#feed').addEventListener('scroll', () => { const feed = $('#feed'); followFeed = feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 24; });
+window.overlay.onChatScroll(({ lines }) => {
+  const feed = $('#feed');
+  const size = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--size')) || 16;
+  const max = Math.max(0, feed.scrollHeight - feed.clientHeight);
+  const next = Math.min(max, Math.max(0, feed.scrollTop + lines * size * 1.35));
+  feed.scrollTo({ top: next, behavior: 'instant' });
+  followFeed = next >= max - 24;
+});
 window.overlay.onClickThroughState(enabled => { $('#passthrough').checked = enabled; $('#pinned-indicator').hidden = !enabled; document.body.classList.toggle('passthrough', enabled); if (enabled) $('#settings').hidden = true; });
 $('#disconnect-all').onclick = () => window.overlay.disconnectAll();
 $('#min').onclick = () => window.overlay.minimize();

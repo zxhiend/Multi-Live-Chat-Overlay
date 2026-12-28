@@ -50,6 +50,7 @@ The app can connect multiple TikTok, YouTube, and Twitch sources at the same tim
 - 🪟 Transparent overlay with separate background opacity and pinned (click-through) opacity sliders
 - 🖱️ Click-through mode for use over games
 - 📌 Pinned badge in the title bar while click-through (pin) mode is active
+- 🖲️ `Ctrl` + `Shift` + mouse wheel scrolls the chat while pinned
 - 📐 Small, medium, and large window sizes, plus manual resize
 - 🔤 Adjustable text size that scales chat and interface text together
 - 🪶 Lite mode without Chromium, with idle RAM usage under 100 MB
@@ -81,10 +82,15 @@ The EXE is portable, so no installation is needed.
 | `Ctrl` + `Shift` + `O` | Brings back and reinforces the always-on-top overlay |
 | `Ctrl` + `Shift` + `↑` / `↓` | Raises or lowers the background opacity while click-through is active |
 | `Ctrl` + `Shift` + `→` / `←` | Raises or lowers the pinned UI opacity while click-through is active |
+| `Ctrl` + `Shift` + Mouse wheel | Scrolls the chat up or down while click-through is active |
 
 > **Important:** If the overlay cannot be clicked because click-through mode is active, press **Ctrl + Shift + X** to bring it back.
 
-While click-through is active the window ignores the mouse, so the opacity shortcuts above are the way to fine-tune transparency without leaving pinned mode. Text size, background opacity, and pinned opacity are saved automatically and restored on the next launch.
+While click-through is active the window ignores the mouse, so the shortcuts above are the way to fine-tune transparency and read earlier messages without leaving pinned mode. Text size, background opacity, and pinned opacity are saved automatically and restored on the next launch.
+
+Scrolling up pauses chat auto-follow; new messages keep queuing and the feed resumes following as soon as you scroll back to the bottom.
+
+> **Note:** Global shortcuts and the pinned-mode wheel hook only see input aimed at windows at the same or lower privilege level. If your game or app runs as administrator, run this overlay as administrator too.
 
 ## 🛠️ Running from source code
 
@@ -241,6 +247,7 @@ This fork is based on upstream and adds English language support plus a few over
 - **Background opacity** and the new **Pinned opacity** slider are separate controls; pinned opacity replaces the previously hardcoded 18% dimming of the title bar, status bar, top viewers, join ticker, and footer while click-through is active.
 - Opacity can be adjusted while pinned via `Ctrl` + `Shift` + arrow keys (only registered while click-through is on).
 - A **Pinned** badge appears in the title bar while click-through is active. It stays visible even when pinned opacity is set to 0% and collapses to an icon-only pin on narrow windows.
+- While click-through is active, `Ctrl` + `Shift` + mouse wheel scrolls the chat feed. This uses the global wheel hook from `uiohook-napi` (N-API prebuilds, no compiler needed), which is only started in pinned mode and stopped otherwise. Auto-follow pauses while you are scrolled up and resumes when you return to the bottom.
 - The three sliders are persisted in `localStorage` and restored on the next launch.
 - Script names such as `Jalankan.cmd` keep their original names, and internal platform keys (`tiktok`, `youtube`, `twitch`) are unchanged.
 
