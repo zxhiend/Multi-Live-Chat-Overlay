@@ -1,6 +1,6 @@
 {
   "name": "multi-live-chat-overlay",
-  "version": "3.2.3",
+  "version": "3.2.4",
   "description": "Multi-stream overlay for TikTok LIVE, YouTube Live, and Twitch Chat.",
   "author": "Rizki Fadhillah",
   "private": true,
@@ -8,7 +8,6 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "start:lite": "node --max-old-space-size=64 src/lite-server.js",
     "pack": "node scripts/clean-dist.cjs && electron-builder --win portable",
     "pack:linux": "electron-builder --linux tar.gz",
     "pack:linux:appimage": "electron-builder --linux AppImage"
@@ -17,8 +16,7 @@
     "tiktok-live-connector": "^2.5.0",
     "tmi.js": "^1.8.5",
     "uiohook-napi": "^1.5.5",
-    "youtube-chat": "^2.2.0",
-    "ws": "^8.18.3"
+    "youtube-chat": "^2.2.0"
   },
   "devDependencies": {
     "electron": "^44.5.1",
@@ -27,7 +25,7 @@
   "build": {
     "appId": "com.rizkif.multilivechatoverlay",
     "productName": "Multi Live Chat Overlay",
-    "files": ["src/**/*", "mobile/**/*", "package.json", "Jalankan Lite.cmd"],
+    "files": ["src/**/*", "package.json"],
     "win": { "target": "portable" },
     "linux": { "target": "tar.gz", "category": "Utility" }
   }

@@ -4,11 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { TikTokLiveConnection, WebcastEvent, ControlEvent } from 'tiktok-live-connector';
 import { LiveChat } from 'youtube-chat';
 import tmi from 'tmi.js';
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { networkInterfaces } from 'node:os';
-import { randomBytes } from 'node:crypto';
-import { WebSocketServer } from 'ws';
 import './i18n.js';
 
 const { t, setLanguage } = globalThis.OverlayI18n;
@@ -29,46 +24,11 @@ let clickThrough = false;
 let alwaysOnTopEnabled = true;
 let manualMinimize = false;
 let fullscreenWatch;
-const mobileClients = new Set();
-const mobileToken = randomBytes(16).toString('hex');
-let mobileInfo = { url: '', port: 19876 };
+let toggleShortcutReady = false;
 
 const send = (channel, payload) => {
   if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
-  const message = JSON.stringify({ channel, payload });
-  mobileClients.forEach(client => { if (client.readyState === 1) client.send(message); });
 };
-
-function localIPv4() {
-  for (const addresses of Object.values(networkInterfaces())) {
-    for (const address of addresses || []) if (address.family === 'IPv4' && !address.internal) return address.address;
-  }
-  return '127.0.0.1';
-}
-
-function startMobileServer() {
-  const mobileRoot = path.join(here, '..', 'mobile');
-  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml' };
-  const server = createServer(async (request, response) => {
-    try {
-      const requestUrl = new URL(request.url, 'http://localhost');
-      const fileName = requestUrl.pathname === '/' ? 'index.html' : requestUrl.pathname.replace(/^\//, '');
-      const allowed = new Set(['index.html', 'app.js', 'mobile.css', 'manifest.json', 'icon.svg']);
-      if (!allowed.has(fileName)) { response.writeHead(404); response.end('Not found'); return; }
-      const data = await readFile(path.join(mobileRoot, fileName));
-      response.writeHead(200, { 'Content-Type': types[path.extname(fileName)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); response.end(data);
-    } catch { response.writeHead(500); response.end('Server error'); }
-  });
-  const wsServer = new WebSocketServer({ server, path: '/ws' });
-  wsServer.on('connection', (socket, request) => {
-    const token = new URL(request.url, 'http://localhost').searchParams.get('token');
-    if (token !== mobileToken) { socket.close(1008, t('error.invalidToken')); return; }
-    mobileClients.add(socket);
-    socket.send(JSON.stringify({ channel: 'sources:update', payload: [...connections.values()].map(({ id, platform, label, stats }) => ({ id, platform, label, stats })) }));
-    socket.on('close', () => mobileClients.delete(socket));
-  });
-  server.listen(mobileInfo.port, '0.0.0.0', () => { mobileInfo.url = `http://${localIPv4()}:${mobileInfo.port}/?token=${mobileToken}`; send('mobile:info', mobileInfo); });
-}
 
 function sourceData(source, extra = {}) {
   return { sourceId: source.id, platform: source.platform, sourceLabel: source.label, ...extra };
@@ -127,11 +87,19 @@ function reinforceOverlay() {
 }
 
 function setClickThrough(enabled) {
-  clickThrough = Boolean(enabled);
+  const next = Boolean(enabled);
+  // Ctrl+Shift+X is the only way out of click-through, so never enter it if
+  // that shortcut could not be registered.
+  if (next && !toggleShortcutReady) {
+    send('window:click-through-state', false);
+    send('source:notice', { text: t('error.clickThroughShortcut') });
+    return;
+  }
+  clickThrough = next;
   win?.setIgnoreMouseEvents(clickThrough, { forward: true });
   send('window:click-through-state', clickThrough);
   syncOpacityShortcuts(clickThrough);
-  syncScrollHook(clickThrough);
+  syncScrollHook(clickThrough).catch(error => console.warn('Global scroll hook unavailable:', error?.message || error));
 }
 
 // While click-through is active the window ignores the mouse, so the settings
@@ -146,9 +114,10 @@ const opacityShortcuts = [
 function syncOpacityShortcuts(enabled) {
   for (const [accelerator, key, delta] of opacityShortcuts) {
     if (!enabled) { globalShortcut.unregister(accelerator); continue; }
-    globalShortcut.register(accelerator, () => {
+    const registered = globalShortcut.register(accelerator, () => {
       if (win && !win.isDestroyed()) win.webContents.send('settings:nudge', { key, delta });
     });
+    if (!registered) console.warn(`Shortcut unavailable: ${accelerator}`);
   }
 }
 
@@ -182,8 +151,12 @@ async function syncScrollHook(enabled) {
     }
   }
   if (!clickThrough || scrollHookStarted) return;
-  scrollHookModule.uIOhook.start();
-  scrollHookStarted = true;
+  try {
+    scrollHookModule.uIOhook.start();
+    scrollHookStarted = true;
+  } catch (error) {
+    console.warn('Global scroll hook failed to start:', error?.message || error);
+  }
 }
 
 function setWindowSize(preset) {
@@ -220,7 +193,8 @@ function cleanTwitchTarget(input) {
 
 async function fetchYouTubeHtml(liveId) {
   const response = await fetch(`https://www.youtube.com/watch?v=${encodeURIComponent(liveId)}&hl=en&gl=US`, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9' }
+    headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9' },
+    signal: AbortSignal.timeout(12000)
   });
   if (!response.ok) throw new Error(t('error.youtubeHttp', { status: response.status }));
   return response.text();
@@ -235,7 +209,8 @@ function readYouTubeIdentity(html) {
 }
 
 async function updateYouTubeViewers(source) {
-  if (!source.liveId || !connections.has(source.id)) return;
+  if (!source.liveId || !connections.has(source.id) || source.polling) return;
+  source.polling = true;
   try {
     const html = await fetchYouTubeHtml(source.liveId);
     const identity = readYouTubeIdentity(html);
@@ -256,6 +231,8 @@ async function updateYouTubeViewers(source) {
     if (Object.keys(updates).length) publishStats(source, updates);
   } catch {
     // Keep the last valid value; YouTube may temporarily throttle page requests.
+  } finally {
+    source.polling = false;
   }
 }
 
@@ -283,18 +260,22 @@ function parsePublicCount(input) {
 }
 
 async function updateTwitchViewers(source) {
-  if (!connections.has(source.id)) return;
+  if (!connections.has(source.id) || source.polling) return;
+  source.polling = true;
   try {
     const response = await fetch('https://gql.twitch.tv/gql', {
       method: 'POST',
       headers: { 'Client-ID': 'kimne78kx3ncx6brgo4mv6wki5h1ko', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: 'query($login:String!){user(login:$login){stream{viewersCount}}}', variables: { login: source.channel } })
+      body: JSON.stringify({ query: 'query($login:String!){user(login:$login){stream{viewersCount}}}', variables: { login: source.channel } }),
+      signal: AbortSignal.timeout(10000)
     });
     const payload = await response.json();
     const viewers = payload?.data?.user?.stream?.viewersCount;
     publishStats(source, { viewers: Number.isFinite(viewers) ? viewers : 0 });
   } catch {
     // Keep the last valid value when Twitch temporarily rejects the public request.
+  } finally {
+    source.polling = false;
   }
 }
 
@@ -321,7 +302,7 @@ async function connectTikTok(target) {
     const parts = (data.emoteList || data.emotes || []).map(item => item.emote || item).map(emote => ({
       type: 'image', url: emote.image?.urlList?.[0] || emote.image?.url?.[0] || emote.emoteImageUrl || '', alt: emote.uuid || emote.emoteId || 'emote'
     })).filter(part => part.url);
-    if (parts.length) send('live:chat', sourceData(source, { ...normalizeTikTokUser(data.user), comment: 'Emote', parts }));
+    if (parts.length) send('live:chat', sourceData(source, { ...normalizeTikTokUser(data.user), comment: t('chat.emote'), parts }));
   });
   client.on(WebcastEvent.MEMBER, data => send('live:member', sourceData(source, normalizeTikTokUser(data.user))));
   client.on(WebcastEvent.ROOM_USER, data => {
@@ -332,12 +313,16 @@ async function connectTikTok(target) {
   client.on(WebcastEvent.GIFT, data => {
     const giftType = data.giftDetails?.giftType ?? data.gift?.type;
     if (giftType === 1 && !data.repeatEnd) return;
-    send('live:activity', sourceData(source, { type: 'gift', ...normalizeTikTokUser(data.user), giftName: data.giftDetails?.giftName || data.gift?.name || 'Gift', amount: Number(data.repeatCount || data.comboCount || 1), image: data.giftDetails?.giftPictureUrl || data.gift?.image?.urlList?.[0] || '' }));
+    send('live:activity', sourceData(source, { type: 'gift', ...normalizeTikTokUser(data.user), giftName: data.giftDetails?.giftName || data.gift?.name || t('label.gift'), amount: Number(data.repeatCount || data.comboCount || 1), image: data.giftDetails?.giftPictureUrl || data.gift?.image?.urlList?.[0] || '' }));
   });
   client.on(WebcastEvent.SHARE, data => send('live:activity', sourceData(source, { type: 'share', ...normalizeTikTokUser(data.user) })));
   client.on(WebcastEvent.FOLLOW, data => send('live:activity', sourceData(source, { type: 'follow', ...normalizeTikTokUser(data.user) })));
   client.on(WebcastEvent.STREAM_END, () => removeSource(source.id, t('notice.tiktokEnded')));
   client.on(ControlEvent.DISCONNECTED, () => { if (!stopped) removeSource(source.id, t('notice.tiktokDisconnected')); });
+  client.on('error', data => {
+    const message = data?.exception?.message || data?.info || t('error.tiktokGeneric');
+    send('source:error', sourceData(source, { error: String(message) }));
+  });
 
   try { await client.connect(); } catch (error) { connections.delete(source.id); throw error; }
   return source;
@@ -370,7 +355,7 @@ async function connectYouTube(target) {
     const comment = (item.message || []).map(part => part.text ?? part.emojiText ?? part.alt ?? '').join('');
     if (item.superchat) send('live:activity', sourceData(source, { type: 'superchat', ...user, amountText: item.superchat.amount, comment, parts, stickerUrl: item.superchat.sticker?.url || '' }));
     else if (item.isMembership) send('live:activity', sourceData(source, { type: 'membership', ...user, comment, parts }));
-    else send('live:chat', sourceData(source, { ...user, comment: comment || 'Emoji', parts }));
+    else send('live:chat', sourceData(source, { ...user, comment: comment || t('chat.emoji'), parts }));
   });
   client.on('end', reason => removeSource(id, reason || t('notice.youtubeEnded')));
   client.on('error', error => send('source:error', sourceData(source, { error: String(error?.message || error) })));
@@ -412,8 +397,9 @@ async function disconnectAll() {
   await Promise.all([...connections.keys()].map(id => removeSource(id)));
 }
 
-ipcMain.handle('source:connect', async (_event, { platform, target }) => {
+ipcMain.handle('source:connect', async (_event, payload) => {
   try {
+    const { platform, target } = payload || {};
     const connector = { tiktok: connectTikTok, youtube: connectYouTube, twitch: connectTwitch }[platform];
     if (!connector) throw new Error(t('error.platform'));
     const source = await connector(target);
@@ -425,7 +411,6 @@ ipcMain.handle('source:connect', async (_event, { platform, target }) => {
 });
 ipcMain.handle('source:disconnect', (_event, id) => removeSource(id));
 ipcMain.handle('source:disconnect-all', disconnectAll);
-ipcMain.handle('mobile:info', () => mobileInfo);
 ipcMain.on('settings:language', (_event, language) => setLanguage(language));
 ipcMain.on('window:close', () => win?.close());
 ipcMain.on('window:minimize', () => { manualMinimize = true; win?.minimize(); });
@@ -437,10 +422,16 @@ ipcMain.on('window:top', (_e, enabled) => {
 });
 ipcMain.on('window:size', (_e, preset) => setWindowSize(preset));
 
-app.whenReady().then(() => {
-  startMobileServer(); createWindow();
-  globalShortcut.register('CommandOrControl+Shift+X', () => setClickThrough(!clickThrough));
-  globalShortcut.register('CommandOrControl+Shift+O', reinforceOverlay);
-});
-app.on('will-quit', () => { globalShortcut.unregisterAll(); stopScrollHook(); });
-app.on('window-all-closed', () => { disconnectAll(); if (process.platform !== 'darwin') app.quit(); });
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', reinforceOverlay);
+  app.whenReady().then(() => {
+    createWindow();
+    toggleShortcutReady = globalShortcut.register('CommandOrControl+Shift+X', () => setClickThrough(!clickThrough));
+    if (!toggleShortcutReady) console.warn('Shortcut unavailable: CommandOrControl+Shift+X (click-through disabled)');
+    if (!globalShortcut.register('CommandOrControl+Shift+O', reinforceOverlay)) console.warn('Shortcut unavailable: CommandOrControl+Shift+O');
+  });
+  app.on('will-quit', () => { globalShortcut.unregisterAll(); stopScrollHook(); });
+  app.on('window-all-closed', () => { disconnectAll(); if (process.platform !== 'darwin') app.quit(); });
+}

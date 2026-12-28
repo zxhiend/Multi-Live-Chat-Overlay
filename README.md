@@ -4,7 +4,7 @@
 
 **Combine TikTok LIVE, YouTube Live, and Twitch chat in one transparent overlay.**
 
-![Version](https://img.shields.io/badge/version-3.2.3-fe2c55?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-3.2.4-fe2c55?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078D4?style=for-the-badge&logo=windows)
 ![Electron](https://img.shields.io/badge/Electron-44-47848F?style=for-the-badge&logo=electron)
 
@@ -16,7 +16,7 @@ English fork: **[zxhiend/Multi-Live-Chat-Overlay](https://github.com/zxhiend/Mul
 
 ---
 
-> **This is an English fork.** This repository is a fork of [`rizkif-com/Tiktok-Live-Chat-Overlay`](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay) that makes the app multilingual — English (default), Indonesian, and Japanese are selectable in Settings — plus a few overlay customization improvements. The original app and all credit belong to **Rizki Fadhillah**.
+> **This is a multilingual desktop fork.** This repository is a fork of [`rizkif-com/Tiktok-Live-Chat-Overlay`](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay) that makes the desktop app multilingual — English (default), Indonesian, and Japanese are selectable in Settings — plus overlay customization improvements. It focuses on the Windows desktop overlay; the upstream Android companion, Lite mode, and Xbox Game Bar widget are not included (their source assets were never part of the repository). The original app and all credit belong to **Rizki Fadhillah**.
 
 ## About the app
 
@@ -45,9 +45,7 @@ The app can connect multiple TikTok, YouTube, and Twitch sources at the same tim
 - 🔀 Supports many streams at once
 - 🏷️ Platform badge on every message
 - 📊 Viewer stats separated for each stream/platform
-- 📱 Android companion over local Wi-Fi with an access token
 - 🐧 Portable Linux x64 package (`tar.gz`)
-- 🎮 Xbox Game Bar Widget prototype for an overlay that can be pinned above games
 - 😄 Shows emoji and image emotes from YouTube/TikTok
 - 🖼️ Shows YouTube Super Stickers
 - 👁️ Shows the current active viewer count
@@ -62,7 +60,6 @@ The app can connect multiple TikTok, YouTube, and Twitch sources at the same tim
 - 🖱️ Click-through mode for use over games
 - 📐 Small, medium, and large window sizes, plus manual resize
 - 🔤 Adjustable text size
-- 🪶 Lite mode without Chromium, with idle RAM usage under 100 MB
 
 ## 📸 Preview
 
@@ -71,7 +68,7 @@ The app can connect multiple TikTok, YouTube, and Twitch sources at the same tim
 ## 🚀 Easiest way
 
 1. Open the `dist` folder.
-2. Run **Multi Live Chat Overlay 3.2.3.exe**.
+2. Run **Multi Live Chat Overlay 3.2.4.exe**.
 3. Choose TikTok, YouTube, or Twitch.
 4. Enter the username, channel, video ID, channel ID, or URL for that platform.
 5. Click **Add**. Repeat this step to show several chats at once.
@@ -120,26 +117,6 @@ npm start
 
 On Windows you can also run `Jalankan.cmd`. That script installs the dependencies automatically when the `node_modules` folder is not available yet.
 
-### Lite mode (RAM below 100 MB)
-
-Full desktop mode uses Electron/Chromium, so several of its built-in processes still need around 300 MB of RAM. For computers with limited RAM, run the connector without an Electron window:
-
-```powershell
-npm run start:lite -- --tiktok username --youtube "https://youtube.com/live/VIDEO_ID" --twitch channel
-```
-
-All parameters are optional and can be combined for several platforms. Once it is running, the terminal prints a companion link that can be opened in an Android browser or used by the Xbox Game Bar Widget. Idle testing on Windows used about **76 MB RSS**; real usage grows with the number of connections, chats, and images.
-
-Example with a single source:
-
-```powershell
-npm run start:lite -- --twitch rizkif
-```
-
-On Windows the same arguments can also be passed through `Jalankan Lite.cmd`. Press `Ctrl+C` to stop the service.
-
-Lite mode shares the same dictionaries: set `OVERLAY_LANG` to `en`, `id`, or `ja` (default is `en`), for example `OVERLAY_LANG=ja`.
-
 ## 📦 Building the portable EXE
 
 ```powershell
@@ -150,7 +127,7 @@ npm run pack
 The build output is available at:
 
 ```text
-dist/Multi Live Chat Overlay 3.2.3.exe
+dist/Multi Live Chat Overlay 3.2.4.exe
 ```
 
 Packing clears previous `.exe` files from `dist` first, so only the current portable build stays there.
@@ -161,42 +138,26 @@ Packing clears previous `.exe` files from `dist` first, so only the current port
 npm run pack:linux
 ```
 
-Extract `dist/multi-live-chat-overlay-3.2.3.tar.gz`, then run the `multi-live-chat-overlay` executable.
-
-### Android companion
-
-A ready-to-install APK is available at `dist/Multi Live Chat Android 1.0.0.apk`, and the Android source lives in the `android-app` folder.
-
-1. Install the APK on an Android 7.0 or newer phone.
-2. Run the desktop app or Lite mode on the PC and connect the LIVE sources.
-3. Open **Overlay settings**, then copy the **Android companion** link.
-4. Make sure the phone and the PC are on the same Wi-Fi network.
-5. Open the Android app, paste the link, then tap **Connect**.
-
-Tap the ⚙ button in the top-right corner of the Android app to change the PC link. The link is stored on the device and opened automatically the next time the app starts.
-
-The Android companion receives chat, stats, emoji, and stickers from the desktop service. The desktop app must stay running, because the Node.js-based TikTok/YouTube/Twitch connector libraries cannot run directly inside an Android APK.
-
-### Xbox Game Bar Widget
-
-The widget source is in the `gamebar-widget` folder. Build and deploy it through Visual Studio with the **Universal Windows Platform development** workload, then press `Win + G`, choose **Multi Live Chat**, paste the companion link, and pin the widget.
-
-The Game Bar widget is the recommended solution for appearing above fullscreen games. True exclusive fullscreen support still depends on overlay permissions from the game and the anti-cheat in use.
+Extract `dist/multi-live-chat-overlay-3.2.4.tar.gz`, then run the `multi-live-chat-overlay` executable.
 
 ## 📁 Project structure
 
 ```text
 Multi-Live-Chat-Overlay/
 ├── src/
-│   ├── main.js         # Electron window and TikTok LIVE connection
+│   ├── main.js         # Electron window and stream connections
 │   ├── preload.cjs     # Secure IPC bridge
 │   ├── renderer.js     # Overlay user-interface logic
+│   ├── i18n.js         # English, Indonesian, and Japanese dictionaries
 │   ├── index.html      # View structure
 │   ├── styles.css      # Main styling
-│   └── controls.css    # Settings and size controls
-├── android-app/        # Native Android app source
+│   ├── controls.css    # Settings and size controls
+│   └── multi.css       # Multi-platform styling
+├── scripts/
+│   └── clean-dist.cjs  # Clears old portable exes before packing
+├── docs/
+│   └── Screenshot.png  # Preview image
 ├── Jalankan.cmd        # Runs the desktop app on Windows
-├── Jalankan Lite.cmd   # Runs the low-RAM service
 ├── package.json
 └── README.md
 ```
@@ -251,8 +212,9 @@ For bug reports, include the app version, Windows version, the error message, an
 
 This fork is based on upstream and adds multi-language support plus a few overlay customization improvements:
 
+- This fork focuses on the desktop Electron overlay. Upstream's Android companion / mobile web server, Lite mode (whose only consumer was that companion UI), and Xbox Game Bar widget were removed because their source assets were never present in this repository.
 - All UI labels, tooltips, placeholders, status messages, activity notifications, error messages, and connection notices are localized through `src/i18n.js`, with English, Indonesian, and Japanese dictionaries (identical key sets).
-- English is the default; the original Indonesian and an added Japanese translation are available through the **Language** selector in Overlay settings (or `OVERLAY_LANG` in Lite mode: `en`, `id`, `ja`). The choice is saved with the other settings and sent to the main process so errors and notices use the same language.
+- English is the default; the original Indonesian and an added Japanese translation are available through the **Language** selector in Overlay settings. The choice is saved with the other settings and sent to the main process so errors and notices use the same language.
 - Numbers follow the selected language (`en-US` renders `12.3K`, `id-ID` renders `12,3 rb`, `ja-JP` renders `1.2万`), and the `<html lang>` attribute follows the selection too.
 - Switching language updates the interface immediately; chat messages already on screen keep the wording they arrived with.
 - This README is in English, and `package.json` has an English description.
@@ -263,6 +225,7 @@ This fork is based on upstream and adds multi-language support plus a few overla
 - While click-through is active, `Ctrl` + `Shift` + mouse wheel scrolls the chat feed. This uses the global wheel hook from `uiohook-napi` (N-API prebuilds, no compiler needed), which is only started in pinned mode and stopped otherwise. Auto-follow pauses while you are scrolled up and resumes when you return to the bottom.
 - The three sliders and the selected language are persisted in `localStorage` and restored on the next launch.
 - Script names such as `Jalankan.cmd` keep their original names, and internal platform keys (`tiktok`, `youtube`, `twitch`) are unchanged.
+- Click-through only activates while its global `Ctrl` + `Shift` + `X` shortcut is registered, and the app runs as a single instance, so click-through mode cannot trap the window.
 
 Upstream repository: [`rizkif-com/Tiktok-Live-Chat-Overlay`](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay)
 

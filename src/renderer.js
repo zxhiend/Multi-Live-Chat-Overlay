@@ -106,7 +106,7 @@ function addActivity(data) {
   body.append(text);
   if (data.parts?.length) body.append(richText(data.parts, data.comment));
   if (data.stickerUrl) {
-    const sticker = document.createElement('img'); sticker.className = 'super-sticker'; sticker.src = data.stickerUrl; sticker.alt = 'Super Sticker'; body.append(sticker);
+    const sticker = document.createElement('img'); sticker.className = 'super-sticker'; sticker.src = data.stickerUrl; sticker.alt = t('label.superSticker'); body.append(sticker);
   }
   item.append(avatar(data, data.image || data.avatar), body, badge(data.platform));
   $('#feed').append(item); trimFeed();
@@ -118,10 +118,15 @@ $('#platform').addEventListener('change', updateHint);
 
 $('#form').addEventListener('submit', async event => {
   event.preventDefault(); $('#error').textContent = ''; $('#connect').disabled = true;
-  const result = await window.overlay.connect($('#platform').value, $('#target').value);
-  $('#connect').disabled = false;
-  if (!result.ok) $('#error').textContent = result.error;
-  else { $('#target').value = ''; $('#setup').classList.add('collapsed'); }
+  try {
+    const result = await window.overlay.connect($('#platform').value, $('#target').value);
+    if (!result.ok) $('#error').textContent = result.error;
+    else { $('#target').value = ''; $('#setup').classList.add('collapsed'); }
+  } catch (error) {
+    $('#error').textContent = error?.message || String(error);
+  } finally {
+    $('#connect').disabled = false;
+  }
 });
 
 function renderSources(sources) {
@@ -157,7 +162,7 @@ window.overlay.onStats(data => {
   const source = activeSources.find(item => item.id === data.sourceId);
   if (source) { source.stats = { ...source.stats, viewers: data.viewers, likes: data.likes }; renderPlatformStats(); }
   if (data.topViewers?.length) {
-    $('#top').querySelector('label').textContent = `TOP VIEWERS · ${data.sourceLabel}`;
+    $('#top').querySelector('label').textContent = `${t('top.label')} · ${data.sourceLabel}`;
     $('#top-list').replaceChildren(...data.topViewers.map(viewer => { const chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = viewer.nickname || `@${viewer.username}`; return chip; }));
     $('#top').hidden = false;
   }
@@ -167,24 +172,21 @@ window.overlay.onNotice(data => { $('#error').textContent = data.text; });
 
 $('#gear').onclick = () => $('#settings').hidden = !$('#settings').hidden;
 $('#setup-toggle').onclick = () => $('#setup').classList.toggle('collapsed');
-let lastMobileInfo = null;
-async function showMobileInfo(info) {
-  if (!info) return;
-  lastMobileInfo = info;
-  if (info.url) $('#mobile-url').textContent = info.url;
-}
-window.overlay.getMobileInfo().then(showMobileInfo);
-window.overlay.onMobileInfo(showMobileInfo);
-$('#copy-mobile-url').onclick = async () => { try { await navigator.clipboard.writeText($('#mobile-url').textContent); $('#copy-mobile-url').textContent = t('settings.copied'); setTimeout(() => $('#copy-mobile-url').textContent = t('settings.copy'), 1200); } catch {} };
 $('#settings-close').onclick = () => $('#settings').hidden = true;
 const SETTINGS_KEY = 'overlaySettings';
 const settingsInputs = { size: $('#font'), opacity: $('#opacity'), uiOpacity: $('#ui-opacity') };
 const languageSelect = $('#language');
+languageSelect.replaceChildren(...i18n.languages.map(({ code, label }) => {
+  const option = document.createElement('option');
+  option.value = code; option.textContent = label;
+  return option;
+}));
 
 function applySettings() {
   const size = Number(settingsInputs.size.value) || 16;
   const opacity = Number(settingsInputs.opacity.value) || 90;
-  const uiOpacity = Number.isFinite(Number(settingsInputs.uiOpacity.value)) ? Number(settingsInputs.uiOpacity.value) : 60;
+  const rawUiOpacity = Number(settingsInputs.uiOpacity.value);
+  const uiOpacity = settingsInputs.uiOpacity.value !== '' && Number.isFinite(rawUiOpacity) ? rawUiOpacity : 60;
   const style = document.documentElement.style;
   style.setProperty('--size', `${size}px`);
   style.setProperty('--opacity', opacity / 100);
@@ -197,7 +199,6 @@ function applyLanguage(language, persist = true) {
   languageSelect.value = currentLanguage;
   i18n.apply();
   window.overlay.setLanguage(currentLanguage);
-  if (lastMobileInfo?.url) $('#mobile-url').textContent = lastMobileInfo.url;
   if ($('#join').hidden) $('#join-name').textContent = t('join.defaultName');
   renderCount();
   updateHint();
