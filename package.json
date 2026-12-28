@@ -9,7 +9,7 @@
   "scripts": {
     "start": "electron .",
     "start:lite": "node --max-old-space-size=64 src/lite-server.js",
-    "pack": "electron-builder --win portable",
+    "pack": "node scripts/clean-dist.cjs && electron-builder --win portable",
     "pack:linux": "electron-builder --linux tar.gz",
     "pack:linux:appimage": "electron-builder --linux AppImage"
   },

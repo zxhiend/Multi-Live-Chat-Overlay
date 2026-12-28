@@ -153,13 +153,15 @@ The build output is available at:
 dist/Multi Live Chat Overlay 3.2.3.exe
 ```
 
+Packing clears previous `.exe` files from `dist` first, so only the current portable build stays there.
+
 ### Linux x64
 
 ```powershell
 npm run pack:linux
 ```
 
-Extract `dist/multi-live-chat-overlay-3.1.1.tar.gz`, then run the `multi-live-chat-overlay` executable.
+Extract `dist/multi-live-chat-overlay-3.2.3.tar.gz`, then run the `multi-live-chat-overlay` executable.
 
 ### Android companion
 
