@@ -47,10 +47,10 @@ The app can connect multiple TikTok, YouTube, and Twitch sources at the same tim
 - ➕ Notification when someone follows the host
 - 👋 Ticker for newly joined users without flooding the chat list
 - 📌 Always-on-top mode above other apps
-- 🪟 Transparent overlay with adjustable opacity
+- 🪟 Transparent overlay with separate background opacity and pinned (click-through) opacity sliders
 - 🖱️ Click-through mode for use over games
 - 📐 Small, medium, and large window sizes, plus manual resize
-- 🔤 Adjustable text size
+- 🔤 Adjustable text size that scales chat and interface text together
 - 🪶 Lite mode without Chromium, with idle RAM usage under 100 MB
 
 ## 📸 Preview
@@ -78,8 +78,12 @@ The EXE is portable, so no installation is needed.
 | Click-through | Lets clicks pass through to the app behind it |
 | `Ctrl` + `Shift` + `X` | Turns click-through on or off from any app |
 | `Ctrl` + `Shift` + `O` | Brings back and reinforces the always-on-top overlay |
+| `Ctrl` + `Shift` + `↑` / `↓` | Raises or lowers the background opacity while click-through is active |
+| `Ctrl` + `Shift` + `→` / `←` | Raises or lowers the pinned UI opacity while click-through is active |
 
 > **Important:** If the overlay cannot be clicked because click-through mode is active, press **Ctrl + Shift + X** to bring it back.
+
+While click-through is active the window ignores the mouse, so the opacity shortcuts above are the way to fine-tune transparency without leaving pinned mode. Text size, background opacity, and pinned opacity are saved automatically and restored on the next launch.
 
 ## 🛠️ Running from source code
 
@@ -225,13 +229,17 @@ For bug reports, include the app version, Windows version, the error message, an
 
 ## 🍴 Fork notes
 
-This fork keeps the upstream behavior and code unchanged apart from language support:
+This fork is based on upstream and adds English language support plus a few overlay customization improvements:
 
 - UI labels, tooltips, placeholders, and status messages are in English (`src/index.html`, `src/renderer.js`).
 - Error messages, connection notices, and console output are in English (`src/main.js`, `src/lite-server.js`).
 - Numbers use the `en-US` locale, so compact counts render as `12.3K` rather than Indonesian formatting.
 - The HTML document language is set to `en`.
 - This README is fully translated, and `package.json` has an English description.
+- **Text size** now scales every text element (names, handles, badges, top viewers, stats, footer, settings) proportionally through derived CSS variables, instead of only chat messages.
+- **Background opacity** and the new **Pinned opacity** slider are separate controls; pinned opacity replaces the previously hardcoded 18% dimming of the title bar, status bar, top viewers, join ticker, and footer while click-through is active.
+- Opacity can be adjusted while pinned via `Ctrl` + `Shift` + arrow keys (only registered while click-through is on).
+- The three sliders are persisted in `localStorage` and restored on the next launch.
 - Script names such as `Jalankan.cmd` keep their original names, and internal platform keys (`tiktok`, `youtube`, `twitch`) are unchanged.
 
 Upstream repository: [`rizkif-com/Tiktok-Live-Chat-Overlay`](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay)

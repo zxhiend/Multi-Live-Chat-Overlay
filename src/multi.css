@@ -6,14 +6,14 @@
 .setup.collapsed { max-height: 43px; overflow: hidden; padding-bottom: 12px; }
 .setup.collapsed #setup-content { display: none; }
 .setup.collapsed #setup-toggle { transform: rotate(180deg); }
-.source-form select,.source-form input,.source-form button { height: 39px; border: 1px solid #ffffff25; outline: 0; border-radius: 9px; background: #ffffff0d; color: #fff; }
+.source-form select,.source-form input,.source-form button { height: 39px; border: 1px solid #ffffff25; outline: 0; border-radius: 9px; background: #ffffff0d; color: #fff; font-size: var(--size); }
 .source-form select { padding: 0 7px; }
 .source-form option { background: #181920; }
 .source-form input { min-width: 0; padding: 0 10px; }
 .source-form button { padding: 0 12px; border: 0; background: linear-gradient(135deg,#fe2c55,#d91344); cursor: pointer; font-weight: 650; }
 .source-form button:disabled { opacity: .55; }
 .sources { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
-.source-pill { display: flex; align-items: center; gap: 5px; max-width: 100%; padding: 4px 6px 4px 8px; border: 1px solid #ffffff18; border-radius: 999px; background: #ffffff0b; font-size: 9px; }
+.source-pill { display: flex; align-items: center; gap: 5px; max-width: 100%; padding: 4px 6px 4px 8px; border: 1px solid #ffffff18; border-radius: 999px; background: #ffffff0b; font-size: var(--fs-xs); }
 .source-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .source-pill button { width: 17px; height: 17px; padding: 0; border: 0; border-radius: 50%; background: #ffffff12; cursor: pointer; line-height: 15px; }
 .source-pill.tiktok { border-color: #fe2c5540; }.source-pill.youtube { border-color: #ff313140; }.source-pill.twitch { border-color: #9146ff60; }
@@ -23,10 +23,10 @@
 .platform-stats[hidden] { display: none; }
 .stat-card { min-width: 115px; max-width: 160px; padding: 6px 8px; border: 1px solid #ffffff14; border-radius: 9px; background: #ffffff0a; }
 .stat-card.tiktok { border-left: 3px solid #fe2c55; }.stat-card.youtube { border-left: 3px solid #ff0000; }.stat-card.twitch { border-left: 3px solid #9146ff; }
-.stat-card strong { display: block; overflow: hidden; color: #d8dae0; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-.stat-values { display: flex; gap: 9px; margin-top: 4px; color: #aeb1ba; font-size: 10px; }
+.stat-card strong { display: block; overflow: hidden; color: #d8dae0; font-size: var(--fs-xs); text-overflow: ellipsis; white-space: nowrap; }
+.stat-values { display: flex; gap: 9px; margin-top: 4px; color: #aeb1ba; font-size: var(--fs-sm); }
 .stat-values b { color: #fff; font-variant-numeric: tabular-nums; }
-.platform-badge { flex: none; align-self: flex-start; margin-top: 2px; padding: 2px 5px; border-radius: 5px; color: #fff; font-size: 8px; font-weight: 750; text-transform: uppercase; }
+.platform-badge { flex: none; align-self: flex-start; margin-top: 2px; padding: 2px 5px; border-radius: 5px; color: #fff; font-size: var(--fs-2xs); font-weight: 750; text-transform: uppercase; }
 .platform-badge.tiktok { background: #fe2c55; }.platform-badge.youtube { background: #ff0000; }.platform-badge.twitch { background: #9146ff; }
 .entry.multi { grid-template-columns: 35px minmax(0,1fr) auto; }
 .entry.superchat { border: 1px solid #ffd16655; background: linear-gradient(90deg,#ffd16625,#ffffff08); }

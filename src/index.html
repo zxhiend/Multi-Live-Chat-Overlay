@@ -13,12 +13,13 @@
   <section id="join" class="join" hidden><div id="join-avatar" class="mini-avatar">?</div><p><b id="join-name">Viewer</b> just joined</p></section>
   <section id="settings" class="settings" hidden>
     <div class="settings-head"><b>Overlay settings</b><button id="settings-close" title="Close settings">×</button></div>
-    <label>Text size <input id="font" type="range" min="12" max="26" value="16"></label>
-    <label>Opacity <input id="opacity" type="range" min="30" max="100" value="90"></label>
+    <label title="Scales chat text and interface text together">Text size <input id="font" type="range" min="12" max="26" value="16"></label>
+    <label title="Background opacity of the overlay panel">Background opacity <input id="opacity" type="range" min="30" max="100" value="90"></label>
+    <label title="Opacity of the title bar, stats, top viewers, join ticker, and footer while click-through is active">Pinned opacity <input id="ui-opacity" type="range" min="0" max="100" value="60"></label>
     <div class="size-setting"><span>Window size</span><div><button data-size="small">Small</button><button data-size="medium">Medium</button><button data-size="large">Large</button></div></div>
     <label>Always on top <input id="topmost" type="checkbox" checked></label>
     <label>Click-through <input id="passthrough" type="checkbox"></label>
-    <p class="shortcut-help">Click-through: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> · Show overlay: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd></p>
+    <p class="shortcut-help">Click-through: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> · Show overlay: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd><br>While click-through: opacity <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> · pinned opacity <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>→</kbd>/<kbd>←</kbd></p>
     <div class="mobile-link"><span>Android companion</span><code id="mobile-url">Preparing server…</code><button id="copy-mobile-url">Copy link</button></div>
   </section>
   <section id="feed" class="feed"><div id="empty" class="empty"><strong>•••</strong><p>Comments will appear here</p></div></section>

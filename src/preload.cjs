@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('overlay', {
   onStats: fn => ipcRenderer.on('live:stats', (_e, data) => fn(data)),
   onActivity: fn => ipcRenderer.on('live:activity', (_e, data) => fn(data)),
   onClickThroughState: fn => ipcRenderer.on('window:click-through-state', (_e, enabled) => fn(enabled)),
+  onSettingsNudge: fn => ipcRenderer.on('settings:nudge', (_e, data) => fn(data)),
   close: () => ipcRenderer.send('window:close'),
   minimize: () => ipcRenderer.send('window:minimize'),
   clickThrough: enabled => ipcRenderer.send('window:click-through', enabled),

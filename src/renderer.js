@@ -166,8 +166,39 @@ window.overlay.getMobileInfo().then(showMobileInfo);
 window.overlay.onMobileInfo(showMobileInfo);
 $('#copy-mobile-url').onclick = async () => { try { await navigator.clipboard.writeText($('#mobile-url').textContent); $('#copy-mobile-url').textContent = 'Copied'; setTimeout(() => $('#copy-mobile-url').textContent = 'Copy link', 1200); } catch {} };
 $('#settings-close').onclick = () => $('#settings').hidden = true;
-$('#font').oninput = event => document.documentElement.style.setProperty('--size', `${event.target.value}px`);
-$('#opacity').oninput = event => document.documentElement.style.setProperty('--opacity', event.target.value / 100);
+const SETTINGS_KEY = 'overlaySettings';
+const settingsInputs = { size: $('#font'), opacity: $('#opacity'), uiOpacity: $('#ui-opacity') };
+
+function applySettings() {
+  const size = Number(settingsInputs.size.value) || 16;
+  const opacity = Number(settingsInputs.opacity.value) || 90;
+  const uiOpacity = Number.isFinite(Number(settingsInputs.uiOpacity.value)) ? Number(settingsInputs.uiOpacity.value) : 60;
+  const style = document.documentElement.style;
+  style.setProperty('--size', `${size}px`);
+  style.setProperty('--opacity', opacity / 100);
+  style.setProperty('--ui-opacity', uiOpacity / 100);
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ size, opacity, uiOpacity })); } catch {}
+}
+
+function loadSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+    if (Number.isFinite(saved.size)) settingsInputs.size.value = saved.size;
+    if (Number.isFinite(saved.opacity)) settingsInputs.opacity.value = saved.opacity;
+    if (Number.isFinite(saved.uiOpacity)) settingsInputs.uiOpacity.value = saved.uiOpacity;
+  } catch {}
+  applySettings();
+}
+
+Object.values(settingsInputs).forEach(input => { input.oninput = applySettings; });
+window.overlay.onSettingsNudge(({ key, delta }) => {
+  const input = settingsInputs[key];
+  if (!input) return;
+  const value = Number(input.value) + delta;
+  input.value = Math.min(Number(input.max), Math.max(Number(input.min), value));
+  applySettings();
+});
+loadSettings();
 $('#topmost').onchange = event => window.overlay.alwaysOnTop(event.target.checked);
 $('#passthrough').onchange = event => window.overlay.clickThrough(event.target.checked);
 document.querySelectorAll('[data-size]').forEach(button => button.onclick = () => window.overlay.setSize(button.dataset.size));

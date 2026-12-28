@@ -127,6 +127,25 @@ function setClickThrough(enabled) {
   clickThrough = Boolean(enabled);
   win?.setIgnoreMouseEvents(clickThrough, { forward: true });
   send('window:click-through-state', clickThrough);
+  syncOpacityShortcuts(clickThrough);
+}
+
+// While click-through is active the window ignores the mouse, so the settings
+// sliders are unreachable. Register opacity shortcuts only in that mode.
+const opacityShortcuts = [
+  ['CommandOrControl+Shift+Up', 'opacity', 5],
+  ['CommandOrControl+Shift+Down', 'opacity', -5],
+  ['CommandOrControl+Shift+Right', 'uiOpacity', 5],
+  ['CommandOrControl+Shift+Left', 'uiOpacity', -5]
+];
+
+function syncOpacityShortcuts(enabled) {
+  for (const [accelerator, key, delta] of opacityShortcuts) {
+    if (!enabled) { globalShortcut.unregister(accelerator); continue; }
+    globalShortcut.register(accelerator, () => {
+      if (win && !win.isDestroyed()) win.webContents.send('settings:nudge', { key, delta });
+    });
+  }
 }
 
 function setWindowSize(preset) {
