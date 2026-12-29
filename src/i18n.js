@@ -32,7 +32,13 @@
       'settings.languageTitle': 'Interface language',
       'settings.clearChat': 'Clear chat',
       'settings.clearChatTitle': 'Remove all messages from the feed (live connections stay active)',
-      'shortcuts.help': 'Click-through: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> · Show overlay: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd><br>While click-through: opacity <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> · pinned opacity <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>→</kbd>/<kbd>←</kbd> · scroll chat <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>wheel</kbd>',
+      'shortcuts.help': '<div class="shortcut-group"><span class="shortcut-heading">Any time</span>'
+        + '<div class="shortcut-row"><span>Click-through</span><span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>X</kbd></span></div>'
+        + '<div class="shortcut-row"><span>Show overlay</span><span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>O</kbd></span></div></div>'
+        + '<div class="shortcut-group"><span class="shortcut-heading">While click-through is active</span>'
+        + '<div class="shortcut-row"><span>Background opacity</span><span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>↑</kbd><kbd>↓</kbd></span></div>'
+        + '<div class="shortcut-row"><span>Pinned opacity</span><span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>→</kbd><kbd>←</kbd></span></div>'
+        + '<div class="shortcut-row"><span>Scroll chat</span><span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Wheel</kbd></span></div></div>',
       'empty.text': 'Comments will appear here',
       'chat.emote': 'Emote',
       'chat.emoji': 'Emoji',
@@ -108,7 +114,13 @@
       'settings.languageTitle': 'Bahasa antarmuka',
       'settings.clearChat': 'Bersihkan chat',
       'settings.clearChatTitle': 'Hapus semua pesan dari feed (koneksi LIVE tetap aktif)',
-      'shortcuts.help': 'Klik-tembus: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> · Munculkan overlay: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd><br>Saat klik-tembus: opasitas <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> · opasitas disematkan <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>→</kbd>/<kbd>←</kbd> · gulir chat <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>roda mouse</kbd>',
+      'shortcuts.help': '<div class="shortcut-group"><span class="shortcut-heading">Kapan saja</span>'
+        + '<div class="shortcut-row"><span>Klik tembus</span><span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>X</kbd></span></div>'
+        + '<div class="shortcut-row"><span>Munculkan overlay</span><span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>O</kbd></span></div></div>'
+        + '<div class="shortcut-group"><span class="shortcut-heading">Saat klik-tembus aktif</span>'
+        + '<div class="shortcut-row"><span>Opasitas latar</span><span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>↑</kbd><kbd>↓</kbd></span></div>'
+        + '<div class="shortcut-row"><span>Opasitas disematkan</span><span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>→</kbd><kbd>←</kbd></span></div>'
+        + '<div class="shortcut-row"><span>Gulir chat</span><span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Roda mouse</kbd></span></div></div>',
       'empty.text': 'Komentar akan muncul di sini',
       'chat.emote': 'Emote',
       'chat.emoji': 'Emoji',
@@ -184,7 +196,13 @@
       'settings.languageTitle': '表示言語',
       'settings.clearChat': 'チャットをクリア',
       'settings.clearChatTitle': 'フィードからすべてのメッセージを削除します (LIVE 接続は維持されます)',
-      'shortcuts.help': 'クリック透過: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> · オーバーレイ表示: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd><br>クリック透過中: 不透明度 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> · ピン留めの不透明度 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>→</kbd>/<kbd>←</kbd> · チャットをスクロール <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>ホイール</kbd>',
+      'shortcuts.help': '<div class="shortcut-group"><span class="shortcut-heading">いつでも</span>'
+        + '<div class="shortcut-row"><span>クリック透過</span><span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>X</kbd></span></div>'
+        + '<div class="shortcut-row"><span>オーバーレイを表示</span><span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>O</kbd></span></div></div>'
+        + '<div class="shortcut-group"><span class="shortcut-heading">クリック透過中</span>'
+        + '<div class="shortcut-row"><span>背景の不透明度</span><span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>↑</kbd><kbd>↓</kbd></span></div>'
+        + '<div class="shortcut-row"><span>ピン留め時の不透明度</span><span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>→</kbd><kbd>←</kbd></span></div>'
+        + '<div class="shortcut-row"><span>チャットをスクロール</span><span class="shortcut-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>ホイール</kbd></span></div></div>',
       'empty.text': 'コメントがここに表示されます',
       'chat.emote': 'エモート',
       'chat.emoji': '絵文字',
