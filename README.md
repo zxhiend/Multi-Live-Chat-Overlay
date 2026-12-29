@@ -13,7 +13,7 @@ Portable builds are on [Releases](https://github.com/zxhiend/Multi-Live-Chat-Ove
 - **Text size** scales chat and interface text together; text size and opacity persist between launches.
 - **Clear chat** in Settings wipes the feed and comment counter without disconnecting sources.
 - **Feed notices** — TikTok viewer joins and likes appear in the feed. A user's like notifies once per stay and again if they rejoin and like again.
-- **Top viewers and gifters** — the host account is filtered out of top viewers, and a top gifters row sits underneath using each platform's own unit: TikTok coins, YouTube Super Chat totals in their currency, and Twitch Bits from cheers. Both rows can be shown or hidden in Settings.
+- **Top viewers and gifters** — the host account is filtered out of top viewers, and a top gifters row sits underneath using each platform's own unit: TikTok coins, YouTube Super Chat totals in their currency, and Twitch Bits from cheers. Totals are ranked only within the same platform/currency; with several platforms or currencies connected, the row shows each group's top gifter first and fills the remaining slots by rank (up to 3 chips). Both rows can be shown or hidden in Settings.
 - **Shortcut help** in Settings lists each shortcut on its own row instead of one cramped line.
 - **Desktop only** — the upstream Android companion/mobile web server, Lite mode, and Xbox Game Bar widget were removed. Their source assets were never present in this repository.
 - **Hardening** — single-instance lock, click-through only enables while `Ctrl` + `Shift` + `X` is registered, fetch timeouts on stats polling, and TikTok errors are surfaced in the UI.
@@ -51,6 +51,8 @@ npm start
 
 `Jalankan.cmd` does the same thing (`npm install` when `node_modules` is missing, then `npm start`).
 
+`npm test` runs the tracker unit tests with Node's built-in test runner.
+
 Build the portable exe (removes older `dist/*.exe` files first):
 
 ```powershell
@@ -73,6 +75,7 @@ src/
   styles.css    Panel, feed, overlay styling
   controls.css  Settings controls and shortcut help
   multi.css     Platform badges, stat cards, activity entries
+test/tracker.test.mjs
 scripts/clean-dist.cjs
 docs/Screenshot.png
 Jalankan.cmd

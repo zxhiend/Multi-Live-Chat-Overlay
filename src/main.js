@@ -1,7 +1,7 @@
 import { app, BrowserWindow, ipcMain, screen, globalShortcut } from 'electron';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TikTokLiveConnection, WebcastEvent, ControlEvent } from 'tiktok-live-connector';
+import { TikTokLiveConnection, WebcastEvent, ControlEvent, MemberMessageAction } from 'tiktok-live-connector';
 import { LiveChat } from 'youtube-chat';
 import tmi from 'tmi.js';
 import './i18n.js';
@@ -45,15 +45,19 @@ function normalizeTikTokUser(user = {}) {
   };
 }
 
-
-
 function publishSources() {
   send('sources:update', [...connections.values()].map(({ id, platform, label, stats }) => ({ id, platform, label, stats })));
 }
 
 function publishStats(source, updates) {
   source.stats = { ...source.stats, ...updates };
-  send('live:stats', sourceData(source, source.stats));
+  const payload = sourceData(source, { ...source.stats });
+  // Ranking arrays are large-ish; only send them when they change so that
+  // like-count updates don't trigger ranking DOM work in the renderer.
+  for (const key of ['topViewers', 'topGifters']) {
+    if (!Object.prototype.hasOwnProperty.call(updates, key)) delete payload[key];
+  }
+  send('live:stats', payload);
 }
 
 function createWindow() {
@@ -296,6 +300,7 @@ async function connectTikTok(target) {
   if (connections.has(source.id)) throw new Error(t('error.tiktokConnected'));
   const client = new TikTokLiveConnection(username, { processInitialData: true, fetchRoomInfoOnConnect: true });
   let stopped = false;
+  let connectedReady = false;
   source.stop = async () => { stopped = true; try { await client.disconnect(); } catch {} };
   connections.set(source.id, source);
 
@@ -316,10 +321,12 @@ async function connectTikTok(target) {
   });
   client.on(WebcastEvent.MEMBER, data => {
     if (!data.user) return;
+    // Subscription notices are not joins; don't announce them as joins or reset like state.
+    if (data.action === MemberMessageAction.MEMBER_MESSAGE_ACTION_SUBSCRIBED) return;
     const user = normalizeTikTokUser(data.user);
     source.tracker.onJoin(data.user);
     send('live:member', sourceData(source, user));
-    send('live:activity', sourceData(source, { type: 'join', ...user }));
+    if (connectedReady) send('live:activity', sourceData(source, { type: 'join', ...user }));
   });
   client.on(WebcastEvent.ROOM_USER, data => {
     const ranks = data.ranks ?? data.ranksList ?? data.topViewers ?? [];
@@ -330,8 +337,8 @@ async function connectTikTok(target) {
   });
   client.on(WebcastEvent.LIKE, data => {
     publishStats(source, { likes: Number(data.total ?? data.totalLikeCount ?? 0) });
-    if (!data.user || !source.tracker.shouldAnnounceLike(data.user)) return;
-    send('live:activity', sourceData(source, { type: 'like', ...normalizeTikTokUser(data.user), count: Number(data.count || 1) }));
+    if (!connectedReady || !data.user || !source.tracker.shouldAnnounceLike(data.user)) return;
+    send('live:activity', sourceData(source, { type: 'like', ...normalizeTikTokUser(data.user) }));
   });
   client.on(WebcastEvent.GIFT, data => {
     const giftType = data.giftDetails?.giftType ?? data.gift?.type;
@@ -356,6 +363,7 @@ async function connectTikTok(target) {
   });
 
   try { await client.connect(); } catch (error) { connections.delete(source.id); throw error; }
+  connectedReady = true;
   return source;
 }
 
@@ -388,7 +396,8 @@ async function connectYouTube(target) {
       send('live:activity', sourceData(source, { type: 'superchat', ...user, amountText: item.superchat.amount, comment, parts, stickerUrl: item.superchat.sticker?.url || '' }));
       const parsed = parseCurrencyAmount(item.superchat.amount);
       if (parsed) {
-        const topGifters = source.gifters.add(user.username, user, parsed.value, parsed.template);
+        const gifterKey = item.author?.channelId || item.author?.name || user.username;
+        const topGifters = source.gifters.add(gifterKey, user, parsed.value, parsed.template);
         if (topGifters) publishStats(source, { topGifters: topGifters.map(gifter => ({ ...gifter, platform: 'youtube' })) });
       }
     }
@@ -419,7 +428,8 @@ async function connectTwitch(target) {
     const bits = Number(tags.bits || 0);
     send('live:activity', sourceData(source, { type: 'cheer', ...user, amountText: `${bits} Bits`, comment: message }));
     if (bits > 0) {
-      const topGifters = source.gifters.add(user.username, user, bits);
+      const gifterKey = tags.username || tags['display-name'] || '';
+      const topGifters = source.gifters.add(gifterKey, user, bits);
       if (topGifters) publishStats(source, { topGifters: topGifters.map(gifter => ({ ...gifter, platform: 'twitch' })) });
     }
   });

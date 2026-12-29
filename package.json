@@ -8,6 +8,7 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
+    "test": "node --test",
     "pack": "node scripts/clean-dist.cjs && electron-builder --win portable",
     "pack:linux": "electron-builder --linux tar.gz",
     "pack:linux:appimage": "electron-builder --linux AppImage"

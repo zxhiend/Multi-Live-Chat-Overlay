@@ -123,6 +123,7 @@ function viewerChip(user) {
   const chip = document.createElement('span');
   chip.className = 'chip';
   chip.title = user.username ? `@${user.username}` : '';
+  if (chip.title) chip.setAttribute('aria-label', chip.title);
   const name = document.createElement('span'); name.className = 'chip-name';
   name.textContent = user.nickname || (user.username ? `@${user.username}` : '?');
   chip.append(name);
@@ -153,6 +154,7 @@ function gifterChip(gifter) {
     platform === 'youtube' ? t('unit.superchat') : '',
     valueText
   ].filter(Boolean).join(' · ');
+  chip.setAttribute('aria-label', chip.title);
   chip.append(dot, name, score);
   return chip;
 }
@@ -164,19 +166,31 @@ function topViewerList() {
 }
 
 function topGifterList() {
-  const lists = activeSources
-    .map(source => topData.get(source.id)?.topGifters || [])
-    .filter(list => list.length);
+  const groups = [];
+  for (const source of activeSources) {
+    const byCurrency = new Map();
+    for (const gifter of topData.get(source.id)?.topGifters || []) {
+      const key = gifter.groupKey || '';
+      if (!byCurrency.has(key)) byCurrency.set(key, []);
+      byCurrency.get(key).push(gifter);
+    }
+    groups.push(...byCurrency.values());
+  }
   const merged = [];
+  const seen = new Set();
   for (let rank = 0; merged.length < 3; rank += 1) {
-    let found = false;
-    for (const list of lists) {
-      if (!list[rank]) continue;
-      merged.push(list[rank]);
-      found = true;
+    let progressed = false;
+    for (const group of groups) {
+      const gifter = group[rank];
+      if (!gifter) continue;
+      progressed = true;
+      const identity = `${gifter.platform || 'tiktok'}|${gifter.username || gifter.nickname || ''}`.toLowerCase();
+      if (seen.has(identity)) continue;
+      seen.add(identity);
+      merged.push(gifter);
       if (merged.length === 3) break;
     }
-    if (!found) break;
+    if (!progressed) break;
   }
   return merged;
 }
@@ -247,13 +261,23 @@ window.overlay.onMember(data => {
 });
 window.overlay.onStats(data => {
   const source = activeSources.find(item => item.id === data.sourceId);
-  if (source) { source.stats = { ...source.stats, viewers: data.viewers, likes: data.likes }; renderPlatformStats(); }
-  if (['tiktok', 'youtube', 'twitch'].includes(data.platform) || /^(tiktok|youtube|twitch):/.test(String(data.sourceId))) {
+  if (source) {
+    const nextStats = { ...source.stats };
+    if ('viewers' in data) nextStats.viewers = data.viewers;
+    if ('likes' in data) nextStats.likes = data.likes;
+    source.stats = nextStats;
+    renderPlatformStats();
+  }
+  if ('topViewers' in data || 'topGifters' in data) {
     const previous = topData.get(data.sourceId) || { topViewers: [], topGifters: [] };
     const next = {
       topViewers: Array.isArray(data.topViewers) ? data.topViewers : previous.topViewers,
       topGifters: Array.isArray(data.topGifters) ? data.topGifters : previous.topGifters
     };
+    const changed = !topData.has(data.sourceId)
+      || JSON.stringify(previous.topViewers) !== JSON.stringify(next.topViewers)
+      || JSON.stringify(previous.topGifters) !== JSON.stringify(next.topGifters);
+    if (!changed) return;
     topData.set(data.sourceId, next);
     if (next.topViewers.length) latestRankSourceId = data.sourceId;
     renderRankSections();

@@ -3,6 +3,8 @@ export function tiktokUserKey(user) {
   return String(value.idStr || value.secUid || value.uniqueId || value.displayId || value.display_id || value.id || '').toLowerCase();
 }
 
+const MAX_TRACKED_USERS = 5000;
+
 export function createTikTokTracker(hostUsername = '') {
   const host = String(hostUsername || '').toLowerCase();
   const likedSinceJoin = new Set();
@@ -18,6 +20,9 @@ export function createTikTokTracker(hostUsername = '') {
       const key = tiktokUserKey(user);
       if (!key || likedSinceJoin.has(key)) return false;
       likedSinceJoin.add(key);
+      if (likedSinceJoin.size > MAX_TRACKED_USERS) {
+        likedSinceJoin.delete(likedSinceJoin.values().next().value);
+      }
       return true;
     },
     topViewers(ranks, normalizeUser) {
@@ -39,6 +44,14 @@ export function createTikTokTracker(hostUsername = '') {
     addGift(user, normalized, coins) {
       const key = tiktokUserKey(user);
       if (!key || !(coins > 0) || normalized.username.toLowerCase() === host) return null;
+      if (!gifters.has(key) && gifters.size >= MAX_TRACKED_USERS) {
+        let lowestKey = null;
+        let lowestValue = Infinity;
+        for (const [id, entry] of gifters) {
+          if (entry.value < lowestValue) { lowestValue = entry.value; lowestKey = id; }
+        }
+        if (lowestKey !== null) gifters.delete(lowestKey);
+      }
       const gifter = gifters.get(key) || { ...normalized, value: 0 };
       gifter.username = normalized.username;
       gifter.nickname = normalized.nickname;
