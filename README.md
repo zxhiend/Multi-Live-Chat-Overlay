@@ -1,247 +1,87 @@
-<div align="center">
+# Multi Live Chat Overlay
 
-# 🎬 Multi Live Chat Overlay
+A transparent desktop overlay that puts TikTok LIVE, YouTube Live, and Twitch chat in one click-through window. Built with Electron, for Windows 10/11.
 
-**Combine TikTok LIVE, YouTube Live, and Twitch chat in one transparent overlay.**
+![Overlay preview](docs/Screenshot.png)
 
-![Version](https://img.shields.io/badge/version-3.2.6-fe2c55?style=for-the-badge)
-![Platform](https://img.shields.io/badge/platform-Windows-0078D4?style=for-the-badge&logo=windows)
-![Electron](https://img.shields.io/badge/Electron-44-47848F?style=for-the-badge&logo=electron)
+Portable builds are on [Releases](https://github.com/zxhiend/Multi-Live-Chat-Overlay/releases/latest). This is a desktop-focused fork of [rizkif-com/Tiktok-Live-Chat-Overlay](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay) by Rizki Fadhillah.
 
-Created by **Rizki Fadhillah**
+## What this fork changes
 
-English fork: **[zxhiend/Multi-Live-Chat-Overlay](https://github.com/zxhiend/Multi-Live-Chat-Overlay)**
+- **Languages** — English (default), Indonesian, and Japanese in Settings → Language. Covers the UI, notices, errors, and number formatting; the choice is saved.
+- **Pinned mode** — separate background and pinned UI opacity, a Pinned badge in the title bar, `Ctrl` + `Shift` + arrow keys for opacity, and `Ctrl` + `Shift` + wheel for chat scrolling while click-through is active.
+- **Text size** scales chat and interface text together; text size and opacity persist between launches.
+- **Clear chat** in Settings wipes the feed and comment counter without disconnecting sources.
+- **Shortcut help** in Settings lists each shortcut on its own row instead of one cramped line.
+- **Desktop only** — the upstream Android companion/mobile web server, Lite mode, and Xbox Game Bar widget were removed. Their source assets were never present in this repository.
+- **Hardening** — single-instance lock, click-through only enables while `Ctrl` + `Shift` + `X` is registered, fetch timeouts on stats polling, and TikTok errors are surfaced in the UI.
 
-</div>
+## Using it
 
----
+1. Download the `.exe` from [Releases](https://github.com/zxhiend/Multi-Live-Chat-Overlay/releases/latest) (or run the one in `dist/`).
+2. Pick TikTok, YouTube, or Twitch, enter a username / URL / video ID / channel ID, and click **Add**.
+3. Repeat for more sources. Messages get a platform badge; viewer stats and top viewers are shown per source.
 
-> **This is a multilingual desktop fork.** This repository is a fork of [`rizkif-com/Tiktok-Live-Chat-Overlay`](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay) that makes the desktop app multilingual — English (default), Indonesian, and Japanese are selectable in Settings — plus overlay customization improvements. It focuses on the Windows desktop overlay; the upstream Android companion, Lite mode, and Xbox Game Bar widget are not included (their source assets were never part of the repository). The original app and all credit belong to **Rizki Fadhillah**.
+The build is portable (no installer) and unsigned, so Windows SmartScreen may show a warning on first launch.
 
-## About the app
+## Shortcuts
 
-Multi Live Chat Overlay helps streamers read several chats at once without switching windows. The overlay can be placed on top of a game, OBS, a browser, or other apps, and its size can be adjusted.
-
-The app can connect multiple TikTok, YouTube, and Twitch sources at the same time. Every message carries a platform badge so they are easy to tell apart.
-
-## ✨ Features
-
-### 🍴 Added by this fork
-
-- 🌐 Multi-language interface — English (default), Bahasa Indonesia, and 日本語 selectable under Settings → Language; covers UI labels, notifications, error messages, number formatting, and the document language
-- 🎚️ Separate **Background opacity** and **Pinned opacity** sliders; pinned opacity controls the title bar, stats, top viewers, join ticker, and footer while click-through is active
-- 📍 **Pinned** badge in the title bar while click-through (pin) mode is active
-- 🖲️ `Ctrl` + `Shift` + mouse wheel scrolls the chat while pinned, pausing auto-follow when scrolled up
-- ⌨️ `Ctrl` + `Shift` + arrow keys adjust both opacities while pinned
-- 🔤 Text size scales chat **and** interface text together (names, handles, badges, top viewers, stats, footer, settings)
-- 💾 Text size and opacity settings are saved and restored on the next launch
-- 🧹 **Clear chat** button in Overlay settings wipes all messages and resets the comment counter without disconnecting LIVE sources
-
-### ⬆️ From the original app (upstream)
-
-- 💬 Combines several LIVE chats in real time
-- 🎵 Supports TikTok LIVE
-- ▶️ Supports YouTube Live without an API key
-- 🟣 Supports Twitch Chat without logging in
-- 🔀 Supports many streams at once
-- 🏷️ Platform badge on every message
-- 📊 Viewer stats separated for each stream/platform
-- 🐧 Portable Linux x64 package (`tar.gz`)
-- 😄 Shows emoji and image emotes from YouTube/TikTok
-- 🖼️ Shows YouTube Super Stickers
-- 👁️ Shows the current active viewer count
-- 🏆 Shows top viewers from the TikTok snapshot
-- ❤️ Shows total likes
-- 🎁 Gift notifications and combo count
-- 🔗 Notification when the LIVE is shared
-- ➕ Notification when someone follows the host
-- 👋 Ticker for newly joined users without flooding the chat list
-- 📌 Always-on-top mode above other apps
-- 🪟 Transparent overlay with adjustable opacity
-- 🖱️ Click-through mode for use over games
-- 📐 Small, medium, and large window sizes, plus manual resize
-- 🔤 Adjustable text size
-
-## 📸 Preview
-
-![TikTok Live Overlay](docs/Screenshot.png)
-
-## 🚀 Easiest way
-
-1. Open the `dist` folder.
-2. Run **Multi Live Chat Overlay 3.2.6.exe**.
-3. Choose TikTok, YouTube, or Twitch.
-4. Enter the username, channel, video ID, channel ID, or URL for that platform.
-5. Click **Add**. Repeat this step to show several chats at once.
-
-The EXE is portable, so no installation is needed.
-
-Prefer a one-click download? Grab the latest portable build from **[GitHub Releases](https://github.com/zxhiend/Multi-Live-Chat-Overlay/releases/latest)**.
-
-## 🎮 Overlay controls
-
-| Control | Function |
+| Shortcut | Action |
 |---|---|
-| Drag the title bar | Moves the overlay |
-| Drag a window edge | Resizes manually |
-| Small / Medium / Large presets | Resize quickly |
-| Always on top | Keeps the overlay above other apps |
-| Click-through | Lets clicks pass through to the app behind it |
-| `Ctrl` + `Shift` + `X` | Turns click-through on or off from any app |
-| `Ctrl` + `Shift` + `O` | Brings back and reinforces the always-on-top overlay |
-| `Ctrl` + `Shift` + `↑` / `↓` | Raises or lowers the background opacity while click-through is active |
-| `Ctrl` + `Shift` + `→` / `←` | Raises or lowers the pinned UI opacity while click-through is active |
-| `Ctrl` + `Shift` + Mouse wheel | Scrolls the chat up or down while click-through is active |
+| `Ctrl` + `Shift` + `X` | Toggle click-through |
+| `Ctrl` + `Shift` + `O` | Bring the overlay back / re-assert always-on-top |
+| `Ctrl` + `Shift` + `↑` / `↓` | Background opacity ±5 (click-through only) |
+| `Ctrl` + `Shift` + `→` / `←` | Pinned UI opacity ±5 (click-through only) |
+| `Ctrl` + `Shift` + wheel | Scroll chat (click-through only) |
 
-> **Important:** If the overlay cannot be clicked because click-through mode is active, press **Ctrl + Shift + X** to bring it back.
+While click-through is on, the window ignores the mouse, so those shortcuts are how you adjust opacity and read older messages. If another app already owns `Ctrl` + `Shift` + `X`, click-through won't enable at all rather than trapping the window.
 
-While click-through is active the window ignores the mouse, so the shortcuts above are the way to fine-tune transparency and read earlier messages without leaving pinned mode. Text size, background opacity, and pinned opacity are saved automatically and restored on the next launch.
+Global shortcuts and the wheel hook only see input aimed at windows with the same or lower privilege level. If your game runs as administrator, run the overlay as administrator too.
 
-Scrolling up pauses chat auto-follow; new messages keep queuing and the feed resumes following as soon as you scroll back to the bottom.
+## Run from source
 
-> **Note:** Global shortcuts and the pinned-mode wheel hook only see input aimed at windows at the same or lower privilege level. If your game or app runs as administrator, run this overlay as administrator too.
-
-## 🛠️ Running from source code
-
-### Requirements
-
-- Windows 10 or Windows 11
-- [Node.js](https://nodejs.org/) version 20 or newer
-- npm
-
-### Installation
+Requires Windows 10/11, Node.js 20+, and npm.
 
 ```powershell
-git clone https://github.com/zxhiend/Multi-Live-Chat-Overlay.git
-cd Multi-Live-Chat-Overlay
 npm install
 npm start
 ```
 
-On Windows you can also run `Jalankan.cmd`. That script installs the dependencies automatically when the `node_modules` folder is not available yet.
+`Jalankan.cmd` does the same thing (`npm install` when `node_modules` is missing, then `npm start`).
 
-## 📦 Building the portable EXE
+Build the portable exe (removes older `dist/*.exe` files first):
 
 ```powershell
-npm install
 npm run pack
 ```
 
-The build output is available at:
+The output lands in `dist/`. The `pack:linux` and `pack:linux:appimage` scripts are inherited from upstream; this fork is developed and tested on Windows.
+
+## Project layout
 
 ```text
-dist/Multi Live Chat Overlay 3.2.6.exe
+src/
+  main.js       Electron window, IPC, TikTok/YouTube/Twitch connections
+  preload.cjs   contextBridge API exposed to the renderer
+  renderer.js   UI logic (feed, stats, settings, shortcuts)
+  i18n.js       English / Indonesian / Japanese dictionaries
+  index.html    Markup and CSP
+  styles.css    Panel, feed, overlay styling
+  controls.css  Settings controls and shortcut help
+  multi.css     Platform badges, stat cards, activity entries
+scripts/clean-dist.cjs
+docs/Screenshot.png
+Jalankan.cmd
 ```
 
-Packing clears previous `.exe` files from `dist` first, so only the current portable build stays there.
+## Notes and limitations
 
-### Linux x64
+- TikTok uses [`tiktok-live-connector`](https://www.npmjs.com/package/tiktok-live-connector), an unofficial library that reads public webcast events. YouTube viewer/like counts come from scraping the public watch page, and Twitch viewer counts use Twitch's public GraphQL endpoint. Any of these can break or get rate-limited when the platforms change.
+- Viewer counts may lag a few seconds after connecting; YouTube is polled every 10 seconds, Twitch every 15.
+- Not affiliated with, sponsored by, or endorsed by TikTok/ByteDance, YouTube/Google, or Twitch. The app never asks for account passwords and only reads publicly available LIVE activity.
+- No test or lint setup yet; `clean-dist.cjs` only clears old build output.
 
-```powershell
-npm run pack:linux
-```
+## Credits
 
-Extract `dist/multi-live-chat-overlay-3.2.6.tar.gz`, then run the `multi-live-chat-overlay` executable.
-
-## 📁 Project structure
-
-```text
-Multi-Live-Chat-Overlay/
-├── src/
-│   ├── main.js         # Electron window and stream connections
-│   ├── preload.cjs     # Secure IPC bridge
-│   ├── renderer.js     # Overlay user-interface logic
-│   ├── i18n.js         # English, Indonesian, and Japanese dictionaries
-│   ├── index.html      # View structure
-│   ├── styles.css      # Main styling
-│   ├── controls.css    # Settings and size controls
-│   └── multi.css       # Multi-platform styling
-├── scripts/
-│   └── clean-dist.cjs  # Clears old portable exes before packing
-├── docs/
-│   └── Screenshot.png  # Preview image
-├── Jalankan.cmd        # Runs the desktop app on Windows
-├── package.json
-└── README.md
-```
-
-## ❓ Troubleshooting
-
-### Comments do not appear
-
-- Make sure the username is correct.
-- Make sure the account is LIVE.
-- The LIVE must be publicly accessible.
-- Wait a few seconds after the status changes to connected.
-- Disconnect and reconnect if the network dropped.
-
-### Viewer count still shows `—`
-
-The viewer count is updated when TikTok sends the `ROOM_USER` stats event. The first snapshot can take a few seconds after the connection succeeds.
-
-### The overlay cannot be clicked
-
-Click-through mode is active. Press `Ctrl + Shift + X` to turn it off.
-
-### Windows shows a security warning
-
-Local builds may not have a public code-signing certificate. Review the source code and build it yourself if you want to be sure what the app contains.
-
-## ⚠️ Notes and disclaimer
-
-This project uses [`tiktok-live-connector`](https://www.npmjs.com/package/tiktok-live-connector), an unofficial library that reads public TikTok LIVE webcast events.
-
-This project:
-
-- is not affiliated with, sponsored by, or endorsed by TikTok or ByteDance;
-- does not ask for a TikTok password;
-- is only intended to read LIVE activity that is publicly accessible;
-- may stop working if TikTok changes its endpoints, event format, or access policy.
-
-Use the app responsibly and follow the terms of service of the platforms involved.
-
-## 🤝 Contributing
-
-Contributions are very welcome. You can:
-
-1. Fork this repository.
-2. Create a new feature branch.
-3. Commit your changes.
-4. Open a Pull Request with a clear description.
-
-For bug reports, include the app version, Windows version, the error message, and steps to reproduce the issue.
-
-## 🍴 Fork notes
-
-This fork is based on upstream and adds multi-language support plus a few overlay customization improvements:
-
-- This fork focuses on the desktop Electron overlay. Upstream's Android companion / mobile web server, Lite mode (whose only consumer was that companion UI), and Xbox Game Bar widget were removed because their source assets were never present in this repository.
-- All UI labels, tooltips, placeholders, status messages, activity notifications, error messages, and connection notices are localized through `src/i18n.js`, with English, Indonesian, and Japanese dictionaries (identical key sets).
-- English is the default; the original Indonesian and an added Japanese translation are available through the **Language** selector in Overlay settings. The choice is saved with the other settings and sent to the main process so errors and notices use the same language.
-- Numbers follow the selected language (`en-US` renders `12.3K`, `id-ID` renders `12,3 rb`, `ja-JP` renders `1.2万`), and the `<html lang>` attribute follows the selection too.
-- Switching language updates the interface immediately; chat messages already on screen keep the wording they arrived with.
-- This README is in English, and `package.json` has an English description.
-- **Text size** now scales every text element (names, handles, badges, top viewers, stats, footer, settings) proportionally through derived CSS variables, instead of only chat messages.
-- **Background opacity** and the new **Pinned opacity** slider are separate controls; pinned opacity replaces the previously hardcoded 18% dimming of the title bar, status bar, top viewers, join ticker, and footer while click-through is active.
-- Opacity can be adjusted while pinned via `Ctrl` + `Shift` + arrow keys (only registered while click-through is on).
-- A **Pinned** badge appears in the title bar while click-through is active. It stays visible even when pinned opacity is set to 0% and collapses to an icon-only pin on narrow windows.
-- While click-through is active, `Ctrl` + `Shift` + mouse wheel scrolls the chat feed. This uses the global wheel hook from `uiohook-napi` (N-API prebuilds, no compiler needed), which is only started in pinned mode and stopped otherwise. Auto-follow pauses while you are scrolled up and resumes when you return to the bottom.
-- The three sliders and the selected language are persisted in `localStorage` and restored on the next launch.
-- Script names such as `Jalankan.cmd` keep their original names, and internal platform keys (`tiktok`, `youtube`, `twitch`) are unchanged.
-- Click-through only activates while its global `Ctrl` + `Shift` + `X` shortcut is registered, and the app runs as a single instance, so click-through mode cannot trap the window.
-
-Upstream repository: [`rizkif-com/Tiktok-Live-Chat-Overlay`](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay)
-
-## 👤 Author
-
-**Rizki Fadhillah**
-
-If this project helps you, please give the repository a ⭐.
-
----
-
-<div align="center">
-
-Made with ❤️ for TikTok LIVE creators
-
-</div>
+Original app, UI, and watermark: **Rizki Fadhillah** — [rizkif-com/Tiktok-Live-Chat-Overlay](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay).  
+Fork maintained by [zxhiend](https://github.com/zxhiend).
