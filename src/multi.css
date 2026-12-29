@@ -41,8 +41,14 @@
 #top-list,#gifters-list { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
 .top .chip,.gifters .chip { display: inline-flex; align-items: center; gap: 4px; }
 .chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chip.gifter-chip { max-width: 130px; }
-.chip-score { flex: none; color: #ffd166; font-size: var(--fs-2xs); font-variant-numeric: tabular-nums; }
+.chip.gifter-chip { max-width: 170px; }
+.chip-score { flex: none; color: #ffd166; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.platform-dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: #9aa0aa; }
+.platform-dot.tiktok { background: #fe2c55; }
+.platform-dot.youtube { background: #ff2d2d; }
+.platform-dot.twitch { background: #9146ff; }
+.gifter-chip.youtube .chip-score { color: #ff8585; }
+.gifter-chip.twitch .chip-score { color: #b898ff; }
 .gifters { min-height: 36px; flex: none; display: flex; align-items: center; gap: 9px; padding: 6px 16px; border-top: 1px solid #ffffff0d; background: #ffd16609; }
 .gifters[hidden] { display: none; }
 .gifters label { flex: none; color: #777b87; font-size: var(--fs-xs); letter-spacing: 1px; }

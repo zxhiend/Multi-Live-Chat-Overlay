@@ -119,31 +119,73 @@ function addActivity(data) {
   $('#feed').append(item); trimFeed();
 }
 
-function rankChip(user, diamonds) {
+function viewerChip(user) {
   const chip = document.createElement('span');
-  chip.className = diamonds === undefined ? 'chip' : 'chip gifter-chip';
+  chip.className = 'chip';
   chip.title = user.username ? `@${user.username}` : '';
   const name = document.createElement('span'); name.className = 'chip-name';
   name.textContent = user.nickname || (user.username ? `@${user.username}` : '?');
   chip.append(name);
-  if (diamonds !== undefined) {
-    const score = document.createElement('span'); score.className = 'chip-score';
-    score.textContent = `◆ ${format(diamonds)}`;
-    const diamondTitle = t('top.diamondsTitle', { n: format(diamonds) });
-    chip.title = chip.title ? `${chip.title} · ${diamondTitle}` : diamondTitle;
-    chip.append(score);
-  }
   return chip;
 }
 
-function renderRankSections() {
-  const available = activeSources.filter(source => topData.has(source.id));
+function gifterValueText(gifter) {
+  if (gifter.display) return gifter.display;
+  if (gifter.platform === 'twitch') return `${format(gifter.value)} ${t('unit.bits')}`;
+  return `${format(gifter.value)} ${t('unit.coins')}`;
+}
+
+function gifterChip(gifter) {
+  const platform = gifter.platform || 'tiktok';
+  const valueText = gifterValueText(gifter);
+  const chip = document.createElement('span');
+  chip.className = `chip gifter-chip ${platform}`;
+  const dot = document.createElement('i');
+  dot.className = `platform-dot ${platform}`;
+  dot.setAttribute('aria-hidden', 'true');
+  const name = document.createElement('span'); name.className = 'chip-name';
+  name.textContent = gifter.nickname || (gifter.username ? `@${gifter.username}` : '?');
+  const score = document.createElement('span'); score.className = 'chip-score';
+  score.textContent = valueText;
+  chip.title = [
+    gifter.username ? `@${gifter.username}` : '',
+    platformName[platform] || platform,
+    platform === 'youtube' ? t('unit.superchat') : '',
+    valueText
+  ].filter(Boolean).join(' · ');
+  chip.append(dot, name, score);
+  return chip;
+}
+
+function topViewerList() {
+  const available = activeSources.filter(source => topData.get(source.id)?.topViewers?.length);
   const source = available.find(item => item.id === latestRankSourceId) || available[0];
-  const data = source ? topData.get(source.id) : null;
-  const viewers = data?.topViewers || [];
-  const gifters = data?.topGifters || [];
-  $('#top-list').replaceChildren(...viewers.map(viewer => rankChip(viewer)));
-  $('#gifters-list').replaceChildren(...gifters.map(gifter => rankChip(gifter, gifter.diamonds)));
+  return source ? topData.get(source.id).topViewers : [];
+}
+
+function topGifterList() {
+  const lists = activeSources
+    .map(source => topData.get(source.id)?.topGifters || [])
+    .filter(list => list.length);
+  const merged = [];
+  for (let rank = 0; merged.length < 3; rank += 1) {
+    let found = false;
+    for (const list of lists) {
+      if (!list[rank]) continue;
+      merged.push(list[rank]);
+      found = true;
+      if (merged.length === 3) break;
+    }
+    if (!found) break;
+  }
+  return merged;
+}
+
+function renderRankSections() {
+  const viewers = topViewerList();
+  const gifters = topGifterList();
+  $('#top-list').replaceChildren(...viewers.map(viewerChip));
+  $('#gifters-list').replaceChildren(...gifters.map(gifterChip));
   $('#top').hidden = !(showTopViewers && viewers.length);
   $('#gifters').hidden = !(showTopGifters && gifters.length);
 }
@@ -206,14 +248,14 @@ window.overlay.onMember(data => {
 window.overlay.onStats(data => {
   const source = activeSources.find(item => item.id === data.sourceId);
   if (source) { source.stats = { ...source.stats, viewers: data.viewers, likes: data.likes }; renderPlatformStats(); }
-  if (data.platform === 'tiktok' || String(data.sourceId).startsWith('tiktok:')) {
+  if (['tiktok', 'youtube', 'twitch'].includes(data.platform) || /^(tiktok|youtube|twitch):/.test(String(data.sourceId))) {
     const previous = topData.get(data.sourceId) || { topViewers: [], topGifters: [] };
     const next = {
       topViewers: Array.isArray(data.topViewers) ? data.topViewers : previous.topViewers,
       topGifters: Array.isArray(data.topGifters) ? data.topGifters : previous.topGifters
     };
     topData.set(data.sourceId, next);
-    if (next.topViewers.length || next.topGifters.length) latestRankSourceId = data.sourceId;
+    if (next.topViewers.length) latestRankSourceId = data.sourceId;
     renderRankSections();
   }
 });

@@ -6,6 +6,7 @@ import { LiveChat } from 'youtube-chat';
 import tmi from 'tmi.js';
 import './i18n.js';
 import { createTikTokTracker } from './tiktok-tracker.js';
+import { createValueTracker, parseCurrencyAmount } from './gift-tracker.js';
 
 const { t, setLanguage } = globalThis.OverlayI18n;
 
@@ -339,9 +340,10 @@ async function connectTikTok(target) {
     const amount = Number(data.repeatCount || data.comboCount || 1) || 1;
     const giftName = data.giftDetails?.giftName || data.gift?.name || t('label.gift');
     const image = data.giftDetails?.giftPictureUrl || data.gift?.image?.urlList?.[0] || data.gift?.icon?.urlList?.[0] || '';
-    const diamonds = Number(data.giftDetails?.diamondCount ?? data.gift?.diamondCount ?? 0) * amount;
-    const topGifters = source.tracker.addGift(data.user, user, diamonds);
-    if (topGifters) publishStats(source, { topGifters });
+    // TikTok's gift diamondCount is the coin cost of the gift.
+    const coins = Number(data.giftDetails?.diamondCount ?? data.gift?.diamondCount ?? 0) * amount;
+    const topGifters = source.tracker.addGift(data.user, user, coins);
+    if (topGifters) publishStats(source, { topGifters: topGifters.map(gifter => ({ ...gifter, platform: 'tiktok' })) });
     send('live:activity', sourceData(source, { type: 'gift', ...user, giftName, amount, image }));
   });
   client.on(WebcastEvent.SHARE, data => send('live:activity', sourceData(source, { type: 'share', ...normalizeTikTokUser(data.user) })));
@@ -367,7 +369,7 @@ async function connectYouTube(target) {
   const label = `YouTube Live · ${identity?.channelName || t('label.connecting')}`;
   const id = `youtube:${options.liveId || options.channelId}`;
   if (connections.has(id)) throw new Error(t('error.youtubeConnected'));
-  const source = { id, platform: 'youtube', label, stats: { viewers: null }, liveId: options.liveId || null };
+  const source = { id, platform: 'youtube', label, stats: { viewers: null, topGifters: [] }, liveId: options.liveId || null, gifters: createValueTracker() };
   const client = new LiveChat(options);
   source.stop = async () => { clearInterval(source.poller); client.stop(); };
   connections.set(id, source);
@@ -382,7 +384,14 @@ async function connectYouTube(target) {
       ? { type: 'image', url: part.url, alt: part.alt || part.emojiText || 'emoji' }
       : { type: 'text', text: part.text || '' });
     const comment = (item.message || []).map(part => part.text ?? part.emojiText ?? part.alt ?? '').join('');
-    if (item.superchat) send('live:activity', sourceData(source, { type: 'superchat', ...user, amountText: item.superchat.amount, comment, parts, stickerUrl: item.superchat.sticker?.url || '' }));
+    if (item.superchat) {
+      send('live:activity', sourceData(source, { type: 'superchat', ...user, amountText: item.superchat.amount, comment, parts, stickerUrl: item.superchat.sticker?.url || '' }));
+      const parsed = parseCurrencyAmount(item.superchat.amount);
+      if (parsed) {
+        const topGifters = source.gifters.add(user.username, user, parsed.value, parsed.template);
+        if (topGifters) publishStats(source, { topGifters: topGifters.map(gifter => ({ ...gifter, platform: 'youtube' })) });
+      }
+    }
     else if (item.isMembership) send('live:activity', sourceData(source, { type: 'membership', ...user, comment, parts }));
     else send('live:chat', sourceData(source, { ...user, comment: comment || t('chat.emoji'), parts }));
   });
@@ -396,7 +405,7 @@ async function connectYouTube(target) {
 async function connectTwitch(target) {
   const channel = cleanTwitchTarget(target);
   if (!channel) throw new Error(t('error.twitchChannel'));
-  const source = { id: `twitch:${channel}`, platform: 'twitch', label: `#${channel}`, channel, stats: { viewers: null } };
+  const source = { id: `twitch:${channel}`, platform: 'twitch', label: `#${channel}`, channel, stats: { viewers: null, topGifters: [] }, gifters: createValueTracker({ host: channel }) };
   if (connections.has(source.id)) throw new Error(t('error.twitchConnected'));
   const client = new tmi.Client({ connection: { secure: true, reconnect: true }, channels: [channel] });
   source.stop = async () => { clearInterval(source.poller); try { await client.disconnect(); } catch {} };
@@ -405,7 +414,15 @@ async function connectTwitch(target) {
     if (self) return;
     send('live:chat', sourceData(source, { username: tags.username || 'twitch-user', nickname: tags['display-name'] || tags.username || t('name.twitchViewer'), avatar: '', comment: message }));
   });
-  client.on('cheer', (_channel, tags, message) => send('live:activity', sourceData(source, { type: 'cheer', username: tags.username || '', nickname: tags['display-name'] || tags.username || t('name.twitchViewer'), avatar: '', amountText: `${tags.bits || 0} Bits`, comment: message })));
+  client.on('cheer', (_channel, tags, message) => {
+    const user = { username: tags.username || '', nickname: tags['display-name'] || tags.username || t('name.twitchViewer'), avatar: '' };
+    const bits = Number(tags.bits || 0);
+    send('live:activity', sourceData(source, { type: 'cheer', ...user, amountText: `${bits} Bits`, comment: message }));
+    if (bits > 0) {
+      const topGifters = source.gifters.add(user.username, user, bits);
+      if (topGifters) publishStats(source, { topGifters: topGifters.map(gifter => ({ ...gifter, platform: 'twitch' })) });
+    }
+  });
   client.on('subscription', (_channel, username) => send('live:activity', sourceData(source, { type: 'subscription', username, nickname: username, avatar: '' })));
   try { await client.connect(); } catch (error) { connections.delete(source.id); throw error; }
   updateTwitchViewers(source);

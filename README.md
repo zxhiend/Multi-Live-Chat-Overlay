@@ -13,7 +13,7 @@ Portable builds are on [Releases](https://github.com/zxhiend/Multi-Live-Chat-Ove
 - **Text size** scales chat and interface text together; text size and opacity persist between launches.
 - **Clear chat** in Settings wipes the feed and comment counter without disconnecting sources.
 - **Feed notices** — TikTok viewer joins and likes appear in the feed. A user's like notifies once per stay and again if they rejoin and like again.
-- **Top viewers and gifters** — the host account is filtered out of top viewers, and a top gifters row (diamonds from live gifts) sits underneath. Both rows can be shown or hidden in Settings.
+- **Top viewers and gifters** — the host account is filtered out of top viewers, and a top gifters row sits underneath using each platform's own unit: TikTok coins, YouTube Super Chat totals in their currency, and Twitch Bits from cheers. Both rows can be shown or hidden in Settings.
 - **Shortcut help** in Settings lists each shortcut on its own row instead of one cramped line.
 - **Desktop only** — the upstream Android companion/mobile web server, Lite mode, and Xbox Game Bar widget were removed. Their source assets were never present in this repository.
 - **Hardening** — single-instance lock, click-through only enables while `Ctrl` + `Shift` + `X` is registered, fetch timeouts on stats polling, and TikTok errors are surfaced in the UI.
@@ -67,6 +67,7 @@ src/
   preload.cjs   contextBridge API exposed to the renderer
   renderer.js   UI logic (feed, stats, settings, shortcuts)
   tiktok-tracker.js  Per-join like state, top viewers/gifters helpers
+  gift-tracker.js    Currency parsing and platform gifter totals
   i18n.js       English / Indonesian / Japanese dictionaries
   index.html    Markup and CSP
   styles.css    Panel, feed, overlay styling
@@ -81,6 +82,7 @@ Jalankan.cmd
 
 - TikTok uses [`tiktok-live-connector`](https://www.npmjs.com/package/tiktok-live-connector), an unofficial library that reads public webcast events. YouTube viewer/like counts come from scraping the public watch page, and Twitch viewer counts use Twitch's public GraphQL endpoint. Any of these can break or get rate-limited when the platforms change.
 - Viewer counts may lag a few seconds after connecting; YouTube is polled every 10 seconds, Twitch every 15.
+- Twitch top gifters counts Bits from cheers. Subscriptions and resubscriptions are shown in the feed but aren't added to the gifter total because Twitch chat events don't include their price.
 - Not affiliated with, sponsored by, or endorsed by TikTok/ByteDance, YouTube/Google, or Twitch. The app never asks for account passwords and only reads publicly available LIVE activity.
 - No test or lint setup yet; `clean-dist.cjs` only clears old build output.
 

@@ -36,19 +36,19 @@ export function createTikTokTracker(hostUsername = '') {
       }
       return viewers;
     },
-    addGift(user, normalized, diamonds) {
+    addGift(user, normalized, coins) {
       const key = tiktokUserKey(user);
-      if (!key || !(diamonds > 0) || normalized.username.toLowerCase() === host) return null;
-      const gifter = gifters.get(key) || { ...normalized, diamonds: 0 };
+      if (!key || !(coins > 0) || normalized.username.toLowerCase() === host) return null;
+      const gifter = gifters.get(key) || { ...normalized, value: 0 };
       gifter.username = normalized.username;
       gifter.nickname = normalized.nickname;
       gifter.avatar = normalized.avatar;
-      gifter.diamonds += diamonds;
+      gifter.value += coins;
       gifters.set(key, gifter);
       return [...gifters.values()]
-        .sort((a, b) => b.diamonds - a.diamonds)
+        .sort((a, b) => b.value - a.value)
         .slice(0, 3)
-        .map(({ username, nickname, avatar, diamonds: total }) => ({ username, nickname, avatar, diamonds: total }));
+        .map(({ username, nickname, avatar, value }) => ({ username, nickname, avatar, value }));
     }
   };
 }
