@@ -4,7 +4,7 @@
 
 **Combine TikTok LIVE, YouTube Live, and Twitch chat in one transparent overlay.**
 
-![Version](https://img.shields.io/badge/version-3.2.4-fe2c55?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-3.2.5-fe2c55?style=for-the-badge)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078D4?style=for-the-badge&logo=windows)
 ![Electron](https://img.shields.io/badge/Electron-44-47848F?style=for-the-badge&logo=electron)
 
@@ -35,6 +35,7 @@ The app can connect multiple TikTok, YouTube, and Twitch sources at the same tim
 - ⌨️ `Ctrl` + `Shift` + arrow keys adjust both opacities while pinned
 - 🔤 Text size scales chat **and** interface text together (names, handles, badges, top viewers, stats, footer, settings)
 - 💾 Text size and opacity settings are saved and restored on the next launch
+- 🧹 **Clear chat** button in Overlay settings wipes all messages and resets the comment counter without disconnecting LIVE sources
 
 ### ⬆️ From the original app (upstream)
 
@@ -68,7 +69,7 @@ The app can connect multiple TikTok, YouTube, and Twitch sources at the same tim
 ## 🚀 Easiest way
 
 1. Open the `dist` folder.
-2. Run **Multi Live Chat Overlay 3.2.4.exe**.
+2. Run **Multi Live Chat Overlay 3.2.5.exe**.
 3. Choose TikTok, YouTube, or Twitch.
 4. Enter the username, channel, video ID, channel ID, or URL for that platform.
 5. Click **Add**. Repeat this step to show several chats at once.
@@ -127,7 +128,7 @@ npm run pack
 The build output is available at:
 
 ```text
-dist/Multi Live Chat Overlay 3.2.4.exe
+dist/Multi Live Chat Overlay 3.2.5.exe
 ```
 
 Packing clears previous `.exe` files from `dist` first, so only the current portable build stays there.
@@ -138,7 +139,7 @@ Packing clears previous `.exe` files from `dist` first, so only the current port
 npm run pack:linux
 ```
 
-Extract `dist/multi-live-chat-overlay-3.2.4.tar.gz`, then run the `multi-live-chat-overlay` executable.
+Extract `dist/multi-live-chat-overlay-3.2.5.tar.gz`, then run the `multi-live-chat-overlay` executable.
 
 ## 📁 Project structure
 

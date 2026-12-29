@@ -173,6 +173,15 @@ window.overlay.onNotice(data => { $('#error').textContent = data.text; });
 $('#gear').onclick = () => $('#settings').hidden = !$('#settings').hidden;
 $('#setup-toggle').onclick = () => $('#setup').classList.toggle('collapsed');
 $('#settings-close').onclick = () => $('#settings').hidden = true;
+const emptyState = $('#empty');
+const emptyText = emptyState.querySelector('p');
+$('#clear-chat').onclick = () => {
+  const feed = $('#feed');
+  emptyText.textContent = t('empty.text');
+  feed.replaceChildren(emptyState);
+  total = 0; renderCount(); followFeed = true;
+  feed.scrollTo({ top: 0, behavior: 'instant' });
+};
 const SETTINGS_KEY = 'overlaySettings';
 const settingsInputs = { size: $('#font'), opacity: $('#opacity'), uiOpacity: $('#ui-opacity') };
 const languageSelect = $('#language');

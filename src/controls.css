@@ -32,6 +32,8 @@
   font-size: var(--fs-sm);
 }
 .size-setting button:hover { border-color: #25f4ee80; background: #25f4ee12; }
+.settings-action { width: 100%; margin: 8px 0 2px; padding: 7px 10px; border: 1px solid #ffffff1e; border-radius: 7px; background: #ffffff0c; cursor: pointer; font-size: var(--fs-sm); }
+.settings-action:hover { border-color: #fe2c5580; background: #fe2c5512; }
 .shortcut-help { margin: 9px 0 2px; color: #999ca6; font-size: var(--fs-xs); line-height: 1.5; }
 .shortcut-help kbd { padding: 2px 4px; border: 1px solid #ffffff25; border-radius: 4px; background: #ffffff0d; color: #ddd; }
 .resize-help { margin-left: auto; margin-right: 10px; color: #5f626d; font-size: var(--fs-xs); }
