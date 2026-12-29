@@ -4,6 +4,8 @@ const t = i18n.t;
 let total = 0;
 let startedAt = 0;
 let timer;
+let joinTimer;
+const JOIN_BANNER_MS = 5000;
 let activeSources = [];
 let currentLanguage = 'en';
 let showTopViewers = true;
@@ -176,7 +178,11 @@ function renderSources(sources) {
   const status = $('#status'); status.className = `status ${active ? 'connected' : 'idle'}`;
   status.querySelector('span').textContent = active ? t('status.active', { n: sources.length }) : t('status.idle');
   $('#disconnect-all').hidden = !active;
-  if (!active) startedAt = 0;
+  if (!active) {
+    startedAt = 0;
+    clearTimeout(joinTimer);
+    $('#join').hidden = true;
+  }
   if (latestRankSourceId && !sources.some(source => source.id === latestRankSourceId)) latestRankSourceId = null;
   for (const id of topData.keys()) if (!sources.some(source => source.id === id)) topData.delete(id);
   renderRankSections();
@@ -194,6 +200,8 @@ window.overlay.onMember(data => {
   if (data.avatar) { const image = document.createElement('img'); image.src = data.avatar; element.append(image); }
   else element.textContent = (data.nickname || '?')[0].toUpperCase();
   box.hidden = false; box.style.animation = 'none'; requestAnimationFrame(() => box.style.animation = '');
+  clearTimeout(joinTimer);
+  joinTimer = setTimeout(() => { box.hidden = true; }, JOIN_BANNER_MS);
 });
 window.overlay.onStats(data => {
   const source = activeSources.find(item => item.id === data.sourceId);
