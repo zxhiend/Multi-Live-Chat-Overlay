@@ -6,6 +6,10 @@ let startedAt = 0;
 let timer;
 let activeSources = [];
 let currentLanguage = 'en';
+let showTopViewers = true;
+let showTopGifters = true;
+const topData = new Map();
+let latestRankSourceId = null;
 
 const format = value => new Intl.NumberFormat(i18n.getLocale(), { notation: value >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(value || 0);
 const platformName = { tiktok: 'TikTok', youtube: 'YouTube', twitch: 'Twitch' };
@@ -89,12 +93,13 @@ function addChat(data) {
   $('#feed').append(item); total += 1; renderCount(); trimFeed();
 }
 
-const activityKeys = { gift: 'activity.gift', share: 'activity.share', follow: 'activity.follow', superchat: 'activity.superchat', membership: 'activity.membership', cheer: 'activity.cheer', subscription: 'activity.subscription' };
+const activityKeys = { gift: 'activity.gift', share: 'activity.share', follow: 'activity.follow', superchat: 'activity.superchat', membership: 'activity.membership', cheer: 'activity.cheer', subscription: 'activity.subscription', join: 'activity.join', like: 'activity.like' };
 
 function addActivity(data) {
   if (!data.nickname) return;
   $('#empty')?.remove();
-  const item = document.createElement('article'); item.className = `entry activity multi ${data.type}`;
+  const activityClass = data.type === 'join' ? 'joined' : data.type;
+  const item = document.createElement('article'); item.className = `entry activity multi ${activityClass}`;
   const body = document.createElement('div'); body.className = 'body';
   const text = document.createElement('p'); text.className = 'text';
   const key = activityKeys[data.type];
@@ -110,6 +115,35 @@ function addActivity(data) {
   }
   item.append(avatar(data, data.image || data.avatar), body, badge(data.platform));
   $('#feed').append(item); trimFeed();
+}
+
+function rankChip(user, diamonds) {
+  const chip = document.createElement('span');
+  chip.className = diamonds === undefined ? 'chip' : 'chip gifter-chip';
+  chip.title = user.username ? `@${user.username}` : '';
+  const name = document.createElement('span'); name.className = 'chip-name';
+  name.textContent = user.nickname || (user.username ? `@${user.username}` : '?');
+  chip.append(name);
+  if (diamonds !== undefined) {
+    const score = document.createElement('span'); score.className = 'chip-score';
+    score.textContent = `◆ ${format(diamonds)}`;
+    const diamondTitle = t('top.diamondsTitle', { n: format(diamonds) });
+    chip.title = chip.title ? `${chip.title} · ${diamondTitle}` : diamondTitle;
+    chip.append(score);
+  }
+  return chip;
+}
+
+function renderRankSections() {
+  const available = activeSources.filter(source => topData.has(source.id));
+  const source = available.find(item => item.id === latestRankSourceId) || available[0];
+  const data = source ? topData.get(source.id) : null;
+  const viewers = data?.topViewers || [];
+  const gifters = data?.topGifters || [];
+  $('#top-list').replaceChildren(...viewers.map(viewer => rankChip(viewer)));
+  $('#gifters-list').replaceChildren(...gifters.map(gifter => rankChip(gifter, gifter.diamonds)));
+  $('#top').hidden = !(showTopViewers && viewers.length);
+  $('#gifters').hidden = !(showTopGifters && gifters.length);
 }
 
 const hintKeys = { tiktok: 'hint.tiktok', youtube: 'hint.youtube', twitch: 'hint.twitch' };
@@ -142,7 +176,10 @@ function renderSources(sources) {
   const status = $('#status'); status.className = `status ${active ? 'connected' : 'idle'}`;
   status.querySelector('span').textContent = active ? t('status.active', { n: sources.length }) : t('status.idle');
   $('#disconnect-all').hidden = !active;
-  if (!active) { startedAt = 0; $('#top').hidden = true; }
+  if (!active) startedAt = 0;
+  if (latestRankSourceId && !sources.some(source => source.id === latestRankSourceId)) latestRankSourceId = null;
+  for (const id of topData.keys()) if (!sources.some(source => source.id === id)) topData.delete(id);
+  renderRankSections();
   renderPlatformStats();
   ensureTimer(active);
 }
@@ -161,10 +198,15 @@ window.overlay.onMember(data => {
 window.overlay.onStats(data => {
   const source = activeSources.find(item => item.id === data.sourceId);
   if (source) { source.stats = { ...source.stats, viewers: data.viewers, likes: data.likes }; renderPlatformStats(); }
-  if (data.topViewers?.length) {
-    $('#top').querySelector('label').textContent = `${t('top.label')} · ${data.sourceLabel}`;
-    $('#top-list').replaceChildren(...data.topViewers.map(viewer => { const chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = viewer.nickname || `@${viewer.username}`; return chip; }));
-    $('#top').hidden = false;
+  if (data.platform === 'tiktok' || String(data.sourceId).startsWith('tiktok:')) {
+    const previous = topData.get(data.sourceId) || { topViewers: [], topGifters: [] };
+    const next = {
+      topViewers: Array.isArray(data.topViewers) ? data.topViewers : previous.topViewers,
+      topGifters: Array.isArray(data.topGifters) ? data.topGifters : previous.topGifters
+    };
+    topData.set(data.sourceId, next);
+    if (next.topViewers.length || next.topGifters.length) latestRankSourceId = data.sourceId;
+    renderRankSections();
   }
 });
 window.overlay.onSourceError(data => { $('#error').textContent = `${platformName[data.platform]}: ${data.error}`; });
@@ -184,6 +226,7 @@ $('#clear-chat').onclick = () => {
 };
 const SETTINGS_KEY = 'overlaySettings';
 const settingsInputs = { size: $('#font'), opacity: $('#opacity'), uiOpacity: $('#ui-opacity') };
+const viewInputs = { showTopViewers: $('#show-top-viewers'), showTopGifters: $('#show-top-gifters') };
 const languageSelect = $('#language');
 languageSelect.replaceChildren(...i18n.languages.map(({ code, label }) => {
   const option = document.createElement('option');
@@ -200,7 +243,10 @@ function applySettings() {
   style.setProperty('--size', `${size}px`);
   style.setProperty('--opacity', opacity / 100);
   style.setProperty('--ui-opacity', uiOpacity / 100);
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ size, opacity, uiOpacity, language: currentLanguage })); } catch {}
+  showTopViewers = viewInputs.showTopViewers.checked;
+  showTopGifters = viewInputs.showTopGifters.checked;
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ size, opacity, uiOpacity, language: currentLanguage, showTopViewers, showTopGifters })); } catch {}
+  renderRankSections();
 }
 
 function applyLanguage(language, persist = true) {
@@ -221,12 +267,15 @@ function loadSettings() {
   if (Number.isFinite(saved.size)) settingsInputs.size.value = saved.size;
   if (Number.isFinite(saved.opacity)) settingsInputs.opacity.value = saved.opacity;
   if (Number.isFinite(saved.uiOpacity)) settingsInputs.uiOpacity.value = saved.uiOpacity;
+  if (typeof saved.showTopViewers === 'boolean') viewInputs.showTopViewers.checked = saved.showTopViewers;
+  if (typeof saved.showTopGifters === 'boolean') viewInputs.showTopGifters.checked = saved.showTopGifters;
   currentLanguage = i18n.messages[saved.language] ? saved.language : 'en';
   applySettings();
   applyLanguage(currentLanguage, false);
 }
 
 Object.values(settingsInputs).forEach(input => { input.oninput = applySettings; });
+Object.values(viewInputs).forEach(input => { input.onchange = applySettings; });
 languageSelect.onchange = event => applyLanguage(event.target.value);
 window.overlay.onSettingsNudge(({ key, delta }) => {
   const input = settingsInputs[key];

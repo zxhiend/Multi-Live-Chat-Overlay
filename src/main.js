@@ -5,6 +5,7 @@ import { TikTokLiveConnection, WebcastEvent, ControlEvent } from 'tiktok-live-co
 import { LiveChat } from 'youtube-chat';
 import tmi from 'tmi.js';
 import './i18n.js';
+import { createTikTokTracker } from './tiktok-tracker.js';
 
 const { t, setLanguage } = globalThis.OverlayI18n;
 
@@ -42,6 +43,8 @@ function normalizeTikTokUser(user = {}) {
     avatar: image?.urlList?.[0] || image?.url?.[0] || ''
   };
 }
+
+
 
 function publishSources() {
   send('sources:update', [...connections.values()].map(({ id, platform, label, stats }) => ({ id, platform, label, stats })));
@@ -282,7 +285,13 @@ async function updateTwitchViewers(source) {
 async function connectTikTok(target) {
   const username = cleanTikTokTarget(target);
   if (!username) throw new Error(t('error.tiktokUsername'));
-  const source = { id: `tiktok:${username.toLowerCase()}`, platform: 'tiktok', label: `@${username}`, stats: { viewers: null, likes: 0 } };
+  const source = {
+    id: `tiktok:${username.toLowerCase()}`,
+    platform: 'tiktok',
+    label: `@${username}`,
+    stats: { viewers: null, likes: 0, topViewers: [], topGifters: [] },
+    tracker: createTikTokTracker(username)
+  };
   if (connections.has(source.id)) throw new Error(t('error.tiktokConnected'));
   const client = new TikTokLiveConnection(username, { processInitialData: true, fetchRoomInfoOnConnect: true });
   let stopped = false;
@@ -304,16 +313,36 @@ async function connectTikTok(target) {
     })).filter(part => part.url);
     if (parts.length) send('live:chat', sourceData(source, { ...normalizeTikTokUser(data.user), comment: t('chat.emote'), parts }));
   });
-  client.on(WebcastEvent.MEMBER, data => send('live:member', sourceData(source, normalizeTikTokUser(data.user))));
-  client.on(WebcastEvent.ROOM_USER, data => {
-    const ranks = data.ranksList ?? data.ranks ?? data.topViewers ?? [];
-    publishStats(source, { viewers: Number(data.viewerCount ?? data.total ?? 0), topViewers: ranks.slice(0, 3).map(item => normalizeTikTokUser(item.user || item)) });
+  client.on(WebcastEvent.MEMBER, data => {
+    if (!data.user) return;
+    const user = normalizeTikTokUser(data.user);
+    source.tracker.onJoin(data.user);
+    send('live:member', sourceData(source, user));
+    send('live:activity', sourceData(source, { type: 'join', ...user }));
   });
-  client.on(WebcastEvent.LIKE, data => publishStats(source, { likes: Number(data.totalLikeCount || data.total || 0) }));
+  client.on(WebcastEvent.ROOM_USER, data => {
+    const ranks = data.ranks ?? data.ranksList ?? data.topViewers ?? [];
+    publishStats(source, {
+      viewers: Number(data.viewerCount ?? data.total ?? 0),
+      topViewers: source.tracker.topViewers(ranks, normalizeTikTokUser)
+    });
+  });
+  client.on(WebcastEvent.LIKE, data => {
+    publishStats(source, { likes: Number(data.total ?? data.totalLikeCount ?? 0) });
+    if (!data.user || !source.tracker.shouldAnnounceLike(data.user)) return;
+    send('live:activity', sourceData(source, { type: 'like', ...normalizeTikTokUser(data.user), count: Number(data.count || 1) }));
+  });
   client.on(WebcastEvent.GIFT, data => {
     const giftType = data.giftDetails?.giftType ?? data.gift?.type;
     if (giftType === 1 && !data.repeatEnd) return;
-    send('live:activity', sourceData(source, { type: 'gift', ...normalizeTikTokUser(data.user), giftName: data.giftDetails?.giftName || data.gift?.name || t('label.gift'), amount: Number(data.repeatCount || data.comboCount || 1), image: data.giftDetails?.giftPictureUrl || data.gift?.image?.urlList?.[0] || '' }));
+    const user = normalizeTikTokUser(data.user);
+    const amount = Number(data.repeatCount || data.comboCount || 1) || 1;
+    const giftName = data.giftDetails?.giftName || data.gift?.name || t('label.gift');
+    const image = data.giftDetails?.giftPictureUrl || data.gift?.image?.urlList?.[0] || data.gift?.icon?.urlList?.[0] || '';
+    const diamonds = Number(data.giftDetails?.diamondCount ?? data.gift?.diamondCount ?? 0) * amount;
+    const topGifters = source.tracker.addGift(data.user, user, diamonds);
+    if (topGifters) publishStats(source, { topGifters });
+    send('live:activity', sourceData(source, { type: 'gift', ...user, giftName, amount, image }));
   });
   client.on(WebcastEvent.SHARE, data => send('live:activity', sourceData(source, { type: 'share', ...normalizeTikTokUser(data.user) })));
   client.on(WebcastEvent.FOLLOW, data => send('live:activity', sourceData(source, { type: 'follow', ...normalizeTikTokUser(data.user) })));

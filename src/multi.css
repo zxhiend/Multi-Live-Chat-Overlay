@@ -38,3 +38,17 @@
 .super-sticker { display: block; width: 82px; height: 82px; margin-top: 7px; object-fit: contain; filter: drop-shadow(0 4px 8px #0008); }
 @media (max-width:380px){.source-form{grid-template-columns:80px 1fr}.source-form button{grid-column:1/-1}.stats{display:none}}
 @media (max-height:560px){.top,.join{display:none!important}.setup{max-height:135px}.feed{min-height:120px!important}.platform-stats{max-height:54px}}
+#top-list,#gifters-list { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.top .chip,.gifters .chip { display: inline-flex; align-items: center; gap: 4px; }
+.chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip.gifter-chip { max-width: 130px; }
+.chip-score { flex: none; color: #ffd166; font-size: var(--fs-2xs); font-variant-numeric: tabular-nums; }
+.gifters { min-height: 36px; flex: none; display: flex; align-items: center; gap: 9px; padding: 6px 16px; border-top: 1px solid #ffffff0d; background: #ffd16609; }
+.gifters[hidden] { display: none; }
+.gifters label { flex: none; color: #777b87; font-size: var(--fs-xs); letter-spacing: 1px; }
+body.passthrough .gifters { opacity: var(--ui-opacity); }
+.entry.like { border-color: #fe2c552b; background: linear-gradient(90deg, #fe2c5514, #ffffff08); }
+.entry.like .text { color: #ffadc0; }
+.entry.joined { border-color: #25f4ee27; background: linear-gradient(90deg, #25f4ee12, #ffffff08); }
+.entry.joined .text { color: #aaf9f5; }
+@media (max-height: 560px) { .gifters { display: none !important; } }

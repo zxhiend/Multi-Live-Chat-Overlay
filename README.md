@@ -12,6 +12,8 @@ Portable builds are on [Releases](https://github.com/zxhiend/Multi-Live-Chat-Ove
 - **Pinned mode** — separate background and pinned UI opacity, a Pinned badge in the title bar, `Ctrl` + `Shift` + arrow keys for opacity, and `Ctrl` + `Shift` + wheel for chat scrolling while click-through is active.
 - **Text size** scales chat and interface text together; text size and opacity persist between launches.
 - **Clear chat** in Settings wipes the feed and comment counter without disconnecting sources.
+- **Feed notices** — TikTok viewer joins and likes appear in the feed. A user's like notifies once per stay and again if they rejoin and like again.
+- **Top viewers and gifters** — the host account is filtered out of top viewers, and a top gifters row (diamonds from live gifts) sits underneath. Both rows can be shown or hidden in Settings.
 - **Shortcut help** in Settings lists each shortcut on its own row instead of one cramped line.
 - **Desktop only** — the upstream Android companion/mobile web server, Lite mode, and Xbox Game Bar widget were removed. Their source assets were never present in this repository.
 - **Hardening** — single-instance lock, click-through only enables while `Ctrl` + `Shift` + `X` is registered, fetch timeouts on stats polling, and TikTok errors are surfaced in the UI.
@@ -20,7 +22,7 @@ Portable builds are on [Releases](https://github.com/zxhiend/Multi-Live-Chat-Ove
 
 1. Download the `.exe` from [Releases](https://github.com/zxhiend/Multi-Live-Chat-Overlay/releases/latest) (or run the one in `dist/`).
 2. Pick TikTok, YouTube, or Twitch, enter a username / URL / video ID / channel ID, and click **Add**.
-3. Repeat for more sources. Messages get a platform badge; viewer stats and top viewers are shown per source.
+3. Repeat for more sources. Messages get a platform badge; viewer stats, top viewers, and top gifters update as events arrive.
 
 The build is portable (no installer) and unsigned, so Windows SmartScreen may show a warning on first launch.
 
@@ -64,6 +66,7 @@ src/
   main.js       Electron window, IPC, TikTok/YouTube/Twitch connections
   preload.cjs   contextBridge API exposed to the renderer
   renderer.js   UI logic (feed, stats, settings, shortcuts)
+  tiktok-tracker.js  Per-join like state, top viewers/gifters helpers
   i18n.js       English / Indonesian / Japanese dictionaries
   index.html    Markup and CSP
   styles.css    Panel, feed, overlay styling

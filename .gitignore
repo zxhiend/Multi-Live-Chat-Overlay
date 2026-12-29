@@ -2,10 +2,9 @@
 node_modules/
 
 # Build output (electron-builder)
-# Ignore everything inside dist/ except portable .exe files, which are
-# committed on purpose so the app can be downloaded without building it.
-dist/*
-!dist/*.exe
+# Portable EXEs are attached to GitHub Releases, not tracked in git.
+dist/
+dist-build/
 
 # Logs
 *.log

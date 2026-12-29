@@ -10,6 +10,7 @@
   <section class="statusbar"><div id="status" class="status idle"><i></i><span data-i18n="status.idle">No streams yet</span></div><button id="gear" data-i18n-title="settings.title" title="Overlay settings">⚙</button></section>
   <section id="platform-stats" class="platform-stats" hidden></section>
   <section id="top" class="top" hidden><label data-i18n="top.label">TOP VIEWERS</label><div id="top-list"></div></section>
+  <section id="gifters" class="gifters" hidden><label data-i18n="top.giftersLabel">TOP GIFTERS</label><div id="gifters-list"></div></section>
   <section id="join" class="join" hidden><div id="join-avatar" class="mini-avatar">?</div><p><b id="join-name">Viewer</b> <span data-i18n="join.suffix">just joined</span></p></section>
   <section id="settings" class="settings" hidden>
     <div class="settings-head"><b data-i18n="settings.title">Overlay settings</b><button id="settings-close" data-i18n-title="settings.close" title="Close settings">×</button></div>
@@ -19,6 +20,8 @@
     <div class="size-setting"><span data-i18n="settings.windowSize">Window size</span><div><button data-size="small" data-i18n="settings.small">Small</button><button data-size="medium" data-i18n="settings.medium">Medium</button><button data-size="large" data-i18n="settings.large">Large</button></div></div>
     <label><span data-i18n="settings.alwaysOnTop">Always on top</span> <input id="topmost" type="checkbox" checked></label>
     <label><span data-i18n="settings.clickThrough">Click-through</span> <input id="passthrough" type="checkbox"></label>
+    <label><span data-i18n="settings.showTopViewers">Show top viewers</span> <input id="show-top-viewers" type="checkbox" checked></label>
+    <label><span data-i18n="settings.showTopGifters">Show top gifters</span> <input id="show-top-gifters" type="checkbox" checked></label>
     <label data-i18n-title="settings.languageTitle" title="Interface language"><span data-i18n="settings.language">Language</span> <select id="language"></select></label>
     <button id="clear-chat" class="settings-action" data-i18n-title="settings.clearChatTitle" title="Remove all messages from the feed (live connections stay active)" data-i18n="settings.clearChat">Clear chat</button>
     <div class="shortcut-help" data-i18n-html="shortcuts.help">Click-through: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> · Show overlay: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd></div>
