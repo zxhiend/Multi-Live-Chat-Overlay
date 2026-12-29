@@ -76,6 +76,8 @@ The app can connect multiple TikTok, YouTube, and Twitch sources at the same tim
 
 The EXE is portable, so no installation is needed.
 
+Prefer a one-click download? Grab the latest portable build from **[GitHub Releases](https://github.com/zxhiend/Multi-Live-Chat-Overlay/releases/latest)**.
+
 ## 🎮 Overlay controls
 
 | Control | Function |
