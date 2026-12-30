@@ -26,6 +26,61 @@ Portable builds are on [Releases](https://github.com/zxhiend/Multi-Live-Chat-Ove
 
 The build is portable (no installer) and unsigned, so Windows SmartScreen may show a warning on first launch.
 
+## Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl` + `Shift` + `X` | Toggle click-through |
+| `Ctrl` + `Shift` + `O` | Bring the overlay back / re-assert always-on-top |
+| `Ctrl` + `Shift` + `↑` / `↓` | Background opacity ±5 (click-through only) |
+| `Ctrl` + `Shift` + `→` / `←` | Pinned UI opacity ±5 (click-through only) |
+| `Ctrl` + `Shift` + wheel | Scroll chat (click-through only) |
+
+While click-through is on, the window ignores the mouse, so those shortcuts are how you adjust opacity and read older messages. If another app already owns `Ctrl` + `Shift` + `X`, click-through won't enable at all rather than trapping the window.
+
+Global shortcuts and the wheel hook only see input aimed at windows with the same or lower privilege level. If your game runs as administrator, run the overlay as administrator too.
+
+## Run from source
+
+Requires Windows 10/11, Node.js 20+, and npm.
+
+```powershell
+npm install
+npm start
+```
+
+`Jalankan.cmd` does the same thing (`npm install` when `node_modules` is missing, then `npm start`).
+
+`npm test` runs the tracker unit tests with Node's built-in test runner.
+
+Build the portable exe (removes older `dist/*.exe` files first):
+
+```powershell
+npm run pack
+```
+
+The output lands in `dist/`. The `pack:linux` and `pack:linux:appimage` scripts are inherited from upstream; this fork is developed and tested on Windows.
+
+## Project layout
+
+```text
+src/
+  main.js       Electron window, IPC, TikTok/YouTube/Twitch connections
+  preload.cjs   contextBridge API exposed to the renderer
+  renderer.js   UI logic (feed, stats, settings, shortcuts)
+  tiktok-tracker.js  Per-join like state, top viewers/gifters helpers
+  gift-tracker.js    Currency parsing and platform gifter totals
+  i18n.js       English / Indonesian / Japanese dictionaries
+  index.html    Markup and CSP
+  styles.css    Panel, feed, overlay styling
+  controls.css  Settings controls and shortcut help
+  multi.css     Platform badges, stat cards, activity entries
+test/tracker.test.mjs
+scripts/clean-dist.cjs
+docs/Screenshot.png
+Jalankan.cmd
+```
+
 ## TikTok connection and Euler Stream
 
 TikTok uses the unofficial [`tiktok-live-connector`](https://www.npmjs.com/package/tiktok-live-connector) package, which gets its signed TikTok WebSocket URL from [Euler Stream](https://www.eulerstream.com). Neither this fork nor the upstream project includes an Euler Stream API key, so TikTok normally connects on Euler Stream's anonymous tier. YouTube and Twitch do not use Euler Stream.
@@ -85,61 +140,6 @@ Current Euler Stream limits:
 - A network refused with **401** gets none of the anonymous allowance; it must use an API key (or a different network)
 
 Euler Stream controls these limits and can change them; see the [rate-limit docs](https://www.eulerstream.com/docs/api/rate-limits) and [pricing](https://www.eulerstream.com/pricing). The anonymous per-minute/hour/day values above are what Euler Stream's public rate-limit endpoint reports for anonymous connections.
-
-## Shortcuts
-
-| Shortcut | Action |
-|---|---|
-| `Ctrl` + `Shift` + `X` | Toggle click-through |
-| `Ctrl` + `Shift` + `O` | Bring the overlay back / re-assert always-on-top |
-| `Ctrl` + `Shift` + `↑` / `↓` | Background opacity ±5 (click-through only) |
-| `Ctrl` + `Shift` + `→` / `←` | Pinned UI opacity ±5 (click-through only) |
-| `Ctrl` + `Shift` + wheel | Scroll chat (click-through only) |
-
-While click-through is on, the window ignores the mouse, so those shortcuts are how you adjust opacity and read older messages. If another app already owns `Ctrl` + `Shift` + `X`, click-through won't enable at all rather than trapping the window.
-
-Global shortcuts and the wheel hook only see input aimed at windows with the same or lower privilege level. If your game runs as administrator, run the overlay as administrator too.
-
-## Run from source
-
-Requires Windows 10/11, Node.js 20+, and npm.
-
-```powershell
-npm install
-npm start
-```
-
-`Jalankan.cmd` does the same thing (`npm install` when `node_modules` is missing, then `npm start`).
-
-`npm test` runs the tracker unit tests with Node's built-in test runner.
-
-Build the portable exe (removes older `dist/*.exe` files first):
-
-```powershell
-npm run pack
-```
-
-The output lands in `dist/`. The `pack:linux` and `pack:linux:appimage` scripts are inherited from upstream; this fork is developed and tested on Windows.
-
-## Project layout
-
-```text
-src/
-  main.js       Electron window, IPC, TikTok/YouTube/Twitch connections
-  preload.cjs   contextBridge API exposed to the renderer
-  renderer.js   UI logic (feed, stats, settings, shortcuts)
-  tiktok-tracker.js  Per-join like state, top viewers/gifters helpers
-  gift-tracker.js    Currency parsing and platform gifter totals
-  i18n.js       English / Indonesian / Japanese dictionaries
-  index.html    Markup and CSP
-  styles.css    Panel, feed, overlay styling
-  controls.css  Settings controls and shortcut help
-  multi.css     Platform badges, stat cards, activity entries
-test/tracker.test.mjs
-scripts/clean-dist.cjs
-docs/Screenshot.png
-Jalankan.cmd
-```
 
 ## Notes and limitations
 
