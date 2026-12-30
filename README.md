@@ -16,6 +16,7 @@ Portable builds are on [Releases](https://github.com/zxhiend/Multi-Live-Chat-Ove
 - **Top viewers and gifters** — the host account is filtered out of top viewers, and a top gifters row sits underneath using each platform's own unit: TikTok coins, YouTube Super Chat totals in their currency, and Twitch Bits from cheers. Totals are ranked only within the same platform/currency; with several platforms or currencies connected, the row shows each group's top gifter first and fills the remaining slots by rank (up to 3 chips). Both rows can be shown or hidden in Settings.
 - **Shortcut help** in Settings lists each shortcut on its own row instead of one cramped line.
 - **Desktop only** — the upstream Android companion/mobile web server, Lite mode, and Xbox Game Bar widget were removed. Their source assets were never present in this repository.
+- **Euler Stream API key** — optional key saved from Settings and encrypted on the PC, for networks where Euler Stream refuses anonymous TikTok signing. `SIGN_API_KEY` still works as a fallback.
 - **Hardening** — single-instance lock, click-through only enables while `Ctrl` + `Shift` + `X` is registered, fetch timeouts on stats polling, and TikTok errors are surfaced in the UI.
 
 ## Using it
@@ -31,42 +32,18 @@ The build is portable (no installer) and unsigned, so Windows SmartScreen may sh
 TikTok uses the unofficial [`tiktok-live-connector`](https://www.npmjs.com/package/tiktok-live-connector) package, which gets its signed TikTok WebSocket URL from [Euler Stream](https://www.eulerstream.com). Neither this fork nor the upstream project includes an Euler Stream API key, so TikTok normally connects on Euler Stream's anonymous tier. YouTube and Twitch do not use Euler Stream.
 
 - If TikTok fails with `[Sign Error] ... status 401` and a message like **"Anonymous access is not available from your network"**, Euler Stream is refusing anonymous signing from that network. This is common on VPNs, proxies, and shared or flagged IPs; switching networks or turning off a VPN may work.
-- To use an API key, create a free one at [eulerstream.com](https://www.eulerstream.com). The overlay has no key field in Settings yet, so the key must be in the `SIGN_API_KEY` environment variable **before** the app process starts. Pick whichever method below suits you.
+- To use an API key, create a free one at [eulerstream.com](https://www.eulerstream.com), open the overlay's gear menu, paste it into **Euler Stream API key**, and click **Save**. The key is optional, affects TikTok only, and is stored encrypted on this PC with Electron `safeStorage` (Windows DPAPI) in the app's `userData` folder. The app never displays the saved key back in full.
 
-  **Option 1 — run it once from Command Prompt**
+  New TikTok connections use the saved key immediately and after a restart. TikTok sources that were already connected keep their old credentials, so disconnect and re-add them to apply a changed key. Click **Clear** to remove the saved key and return to anonymous access. If OS secure storage is unavailable, the key is kept in memory for the current session only and is not written to disk.
 
-  1. Put the downloaded `.exe` in its own folder (for example `C:\Overlay`).
-  2. Open that folder in File Explorer, click the address bar, type `cmd`, and press Enter.
-  3. In the Command Prompt window, run these two lines (the v3.3.0 release file is `Multi-Live-Chat-Overlay-3.3.0.exe`; use whatever filename you actually have):
-
-     ```bat
-     set "SIGN_API_KEY=your_key_here"
-     "Multi-Live-Chat-Overlay-3.3.0.exe"
-     ```
-
-  `set` only affects that Command Prompt window and programs launched from it; it is **not** PowerShell syntax. In PowerShell use `$env:SIGN_API_KEY = "your_key_here"` followed by `& ".\Multi-Live-Chat-Overlay-3.3.0.exe"`. If you just double-click the exe later, the temporary value is gone.
-
-  **Option 2 — a launcher file (double-click every time)**
-
-  Create a file named `Start Overlay.cmd` in the same folder as the exe and put this inside (update the exe filename if you renamed it):
+- Advanced: the app still honors the `SIGN_API_KEY` environment variable when no key is saved in Settings. A saved key takes precedence; clearing it falls back to the environment variable. The variable must exist before launch, for example from Command Prompt opened in the exe's folder (the v3.3.0 release file is `Multi-Live-Chat-Overlay-3.3.0.exe`):
 
   ```bat
-  @echo off
   set "SIGN_API_KEY=your_key_here"
-  start "" "%~dp0Multi-Live-Chat-Overlay-3.3.0.exe"
+  "Multi-Live-Chat-Overlay-3.3.0.exe"
   ```
 
-  Double-click `Start Overlay.cmd` to launch the overlay with the key. The key is stored in plain text in that file, so keep it in a private folder and don't share it.
-
-  **Option 3 — set it permanently for your Windows user**
-
-  1. Open the Start menu, search for **Edit the system environment variables**, then click **Environment Variables**.
-  2. Under **User variables**, click **New**: name `SIGN_API_KEY`, value your key. Click OK through all dialogs.
-  3. Fully exit the overlay and launch the exe again. Newly launched apps pick up the user variable; sign out and back in if it still isn't seen. (From Command Prompt, `setx SIGN_API_KEY "your_key_here"` does the same thing.)
-
-  This makes the key available to all apps launched as your Windows user. You can remove it later in the same Environment Variables dialog.
-
-  The key is read by `tiktok-live-connector` at startup via `process.env.SIGN_API_KEY`; restart the app after changing it. `SIGN_API_URL` can point at a different compatible sign server.
+  `set` is Command Prompt syntax, not PowerShell (`$env:SIGN_API_KEY = "your_key_here"`). To make it permanent for double-clicking the exe, add a user environment variable named `SIGN_API_KEY` or run `setx SIGN_API_KEY "your_key_here"`, then restart the overlay. `SIGN_API_URL` can point at a different compatible sign server.
 
 **Does every chat message count as a request? No.** Once TikTok is connected, chat, gifts, likes, joins, and viewer updates are pushed over the already-open TikTok WebSocket. They do not call Euler Stream, so a busy stream with thousands of messages still uses no extra requests.
 
@@ -130,6 +107,8 @@ src/
   renderer.js   UI logic (feed, stats, settings, shortcuts)
   tiktok-tracker.js  Per-join like state, top viewers/gifters helpers
   gift-tracker.js    Currency parsing and platform gifter totals
+  api-key-store.js   Encrypted Euler Stream API key persistence
+  euler-key-config.js  Applies or clears the Euler key in connector config
   i18n.js       English / Indonesian / Japanese dictionaries
   index.html    Markup and CSP
   styles.css    Panel, feed, overlay styling

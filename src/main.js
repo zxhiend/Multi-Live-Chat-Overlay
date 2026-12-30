@@ -1,12 +1,14 @@
-import { app, BrowserWindow, ipcMain, screen, globalShortcut } from 'electron';
+import { app, BrowserWindow, ipcMain, screen, globalShortcut, safeStorage } from 'electron';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TikTokLiveConnection, WebcastEvent, ControlEvent, MemberMessageAction } from 'tiktok-live-connector';
+import { TikTokLiveConnection, WebcastEvent, ControlEvent, MemberMessageAction, SignConfig } from 'tiktok-live-connector';
 import { LiveChat } from 'youtube-chat';
 import tmi from 'tmi.js';
 import './i18n.js';
 import { createTikTokTracker } from './tiktok-tracker.js';
 import { createValueTracker, parseCurrencyAmount } from './gift-tracker.js';
+import { createApiKeyStore, normalizeApiKey } from './api-key-store.js';
+import { applyEulerSignConfig } from './euler-key-config.js';
 
 const { t, setLanguage } = globalThis.OverlayI18n;
 
@@ -27,6 +29,31 @@ let alwaysOnTopEnabled = true;
 let manualMinimize = false;
 let fullscreenWatch;
 let toggleShortcutReady = false;
+let eulerKeyStore;
+let eulerApiKey = '';
+let eulerKeyPersisted = false;
+let appliedEulerApiKey;
+
+function envApiKey() {
+  try { return normalizeApiKey(process.env.SIGN_API_KEY || ''); } catch { return ''; }
+}
+
+function currentEulerApiKey() {
+  return eulerApiKey || envApiKey();
+}
+
+function applyEulerApiKey() {
+  const nextKey = currentEulerApiKey();
+  if (nextKey === appliedEulerApiKey) return;
+  appliedEulerApiKey = nextKey;
+  applyEulerSignConfig(SignConfig, nextKey);
+}
+
+function apiKeyStatus() {
+  if (eulerApiKey) return { source: eulerKeyPersisted ? 'saved' : 'session', hasKey: true };
+  if (envApiKey()) return { source: 'env', hasKey: true };
+  return { source: 'anonymous', hasKey: false };
+}
 
 const send = (channel, payload) => {
   if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
@@ -298,7 +325,13 @@ async function connectTikTok(target) {
     tracker: createTikTokTracker(username)
   };
   if (connections.has(source.id)) throw new Error(t('error.tiktokConnected'));
-  const client = new TikTokLiveConnection(username, { processInitialData: true, fetchRoomInfoOnConnect: true });
+  applyEulerApiKey();
+  const apiKey = currentEulerApiKey();
+  const client = new TikTokLiveConnection(username, {
+    processInitialData: true,
+    fetchRoomInfoOnConnect: true,
+    ...(apiKey ? { signApiKey: apiKey } : {})
+  });
   let stopped = false;
   let connectedReady = false;
   source.stop = async () => { stopped = true; try { await client.disconnect(); } catch {} };
@@ -467,6 +500,31 @@ ipcMain.handle('source:connect', async (_event, payload) => {
 });
 ipcMain.handle('source:disconnect', (_event, id) => removeSource(id));
 ipcMain.handle('source:disconnect-all', disconnectAll);
+ipcMain.handle('settings:api-key-status', () => apiKeyStatus());
+ipcMain.handle('settings:api-key-save', (_event, rawKey) => {
+  try {
+    const key = normalizeApiKey(rawKey);
+    if (!key) return { ok: false, error: t('settings.apiKeyEmpty') };
+    const { persisted } = eulerKeyStore.save(key);
+    eulerApiKey = key;
+    eulerKeyPersisted = persisted;
+    applyEulerApiKey();
+    return { ok: true, ...apiKeyStatus() };
+  } catch (error) {
+    return { ok: false, error: t(error?.code === 'INVALID_API_KEY' ? 'settings.apiKeyInvalid' : 'settings.apiKeySaveError') };
+  }
+});
+ipcMain.handle('settings:api-key-clear', () => {
+  try {
+    eulerKeyStore?.clear();
+    eulerApiKey = '';
+    eulerKeyPersisted = false;
+    applyEulerApiKey();
+    return { ok: true, ...apiKeyStatus() };
+  } catch {
+    return { ok: false, error: t('settings.apiKeySaveError') };
+  }
+});
 ipcMain.on('settings:language', (_event, language) => setLanguage(language));
 ipcMain.on('window:close', () => win?.close());
 ipcMain.on('window:minimize', () => { manualMinimize = true; win?.minimize(); });
@@ -483,6 +541,10 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', reinforceOverlay);
   app.whenReady().then(() => {
+    eulerKeyStore = createApiKeyStore(path.join(app.getPath('userData'), 'euler-key.json'), safeStorage);
+    eulerApiKey = eulerKeyStore.load();
+    eulerKeyPersisted = Boolean(eulerApiKey);
+    applyEulerApiKey();
     createWindow();
     toggleShortcutReady = globalShortcut.register('CommandOrControl+Shift+X', () => setClickThrough(!clickThrough));
     if (!toggleShortcutReady) console.warn('Shortcut unavailable: CommandOrControl+Shift+X (click-through disabled)');

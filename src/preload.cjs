@@ -25,5 +25,8 @@ contextBridge.exposeInMainWorld('overlay', {
   clickThrough: enabled => ipcRenderer.send('window:click-through', enabled),
   alwaysOnTop: enabled => ipcRenderer.send('window:top', enabled),
   setSize: preset => ipcRenderer.send('window:size', preset),
-  setLanguage: language => ipcRenderer.send('settings:language', language)
+  setLanguage: language => ipcRenderer.send('settings:language', language),
+  getApiKeyStatus: () => ipcRenderer.invoke('settings:api-key-status'),
+  saveApiKey: key => ipcRenderer.invoke('settings:api-key-save', key),
+  clearApiKey: () => ipcRenderer.invoke('settings:api-key-clear')
 });

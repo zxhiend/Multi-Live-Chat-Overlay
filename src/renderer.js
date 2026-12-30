@@ -307,6 +307,89 @@ languageSelect.replaceChildren(...i18n.languages.map(({ code, label }) => {
   option.value = code; option.textContent = label;
   return option;
 }));
+const apiKeyInput = $('#api-key-input');
+const apiKeySave = $('#api-key-save');
+const apiKeyClear = $('#api-key-clear');
+const apiKeyStatus = $('#api-key-status');
+let apiKeyState = { source: 'anonymous' };
+const apiKeyPlaceholderKeys = {
+  anonymous: 'settings.apiKeyPlaceholder',
+  saved: 'settings.apiKeyPlaceholderSaved',
+  session: 'settings.apiKeyPlaceholderSession',
+  env: 'settings.apiKeyPlaceholderEnv'
+};
+const apiKeyStatusKeys = {
+  anonymous: 'settings.apiKeyStatusAnonymous',
+  saved: 'settings.apiKeyStatusSaved',
+  session: 'settings.apiKeyStatusSession',
+  env: 'settings.apiKeyStatusEnv'
+};
+
+function setApiKeyMessage(text, isError = false) {
+  apiKeyStatus.textContent = text || '';
+  apiKeyStatus.classList.toggle('error', Boolean(isError));
+}
+
+function renderApiKeyState() {
+  const source = apiKeyState.source || 'anonymous';
+  apiKeyInput.placeholder = t(apiKeyPlaceholderKeys[source] || apiKeyPlaceholderKeys.anonymous);
+  apiKeySave.disabled = !apiKeyInput.value.trim();
+  apiKeyClear.disabled = !(source === 'saved' || source === 'session');
+  setApiKeyMessage(t(apiKeyStatusKeys[source] || apiKeyStatusKeys.anonymous));
+}
+
+function applyApiKeyResult(result) {
+  apiKeyState = { source: result.source || 'anonymous', hasKey: Boolean(result.hasKey) };
+  apiKeyInput.value = '';
+  renderApiKeyState();
+}
+
+async function refreshApiKeyState() {
+  try {
+    const result = await window.overlay.getApiKeyStatus();
+    if (result?.source) apiKeyState = result;
+  } catch {}
+  renderApiKeyState();
+}
+
+apiKeyInput.addEventListener('input', () => { apiKeySave.disabled = !apiKeyInput.value.trim(); });
+apiKeyInput.addEventListener('keydown', event => {
+  if (event.key !== 'Enter') return;
+  event.preventDefault();
+  if (!apiKeySave.disabled) apiKeySave.click();
+});
+apiKeySave.onclick = async () => {
+  const key = apiKeyInput.value.trim();
+  if (!key) { setApiKeyMessage(t('settings.apiKeyEmpty'), true); return; }
+  apiKeySave.disabled = true;
+  try {
+    const result = await window.overlay.saveApiKey(key);
+    if (!result?.ok) {
+      setApiKeyMessage(result?.error || t('settings.apiKeySaveError'), true);
+      apiKeySave.disabled = !apiKeyInput.value.trim();
+      return;
+    }
+    applyApiKeyResult(result);
+  } catch {
+    setApiKeyMessage(t('settings.apiKeySaveError'), true);
+    apiKeySave.disabled = !apiKeyInput.value.trim();
+  }
+};
+apiKeyClear.onclick = async () => {
+  apiKeyClear.disabled = true;
+  try {
+    const result = await window.overlay.clearApiKey();
+    if (!result?.ok) {
+      setApiKeyMessage(result?.error || t('settings.apiKeySaveError'), true);
+      apiKeyClear.disabled = !(apiKeyState.source === 'saved' || apiKeyState.source === 'session');
+      return;
+    }
+    applyApiKeyResult(result);
+  } catch {
+    setApiKeyMessage(t('settings.apiKeySaveError'), true);
+    apiKeyClear.disabled = !(apiKeyState.source === 'saved' || apiKeyState.source === 'session');
+  }
+};
 
 function applySettings() {
   const size = Number(settingsInputs.size.value) || 16;
@@ -327,6 +410,7 @@ function applyLanguage(language, persist = true) {
   currentLanguage = i18n.setLanguage(language);
   languageSelect.value = currentLanguage;
   i18n.apply();
+  renderApiKeyState();
   window.overlay.setLanguage(currentLanguage);
   if ($('#join').hidden) $('#join-name').textContent = t('join.defaultName');
   renderCount();
@@ -359,6 +443,7 @@ window.overlay.onSettingsNudge(({ key, delta }) => {
   applySettings();
 });
 loadSettings();
+refreshApiKeyState();
 $('#topmost').onchange = event => window.overlay.alwaysOnTop(event.target.checked);
 $('#passthrough').onchange = event => window.overlay.clickThrough(event.target.checked);
 document.querySelectorAll('[data-size]').forEach(button => button.onclick = () => window.overlay.setSize(button.dataset.size));
