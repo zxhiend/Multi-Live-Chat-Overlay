@@ -51,6 +51,7 @@
       'settings.apiKeyEmpty': 'Enter an API key first.',
       'settings.apiKeyInvalid': 'That API key is not valid.',
       'settings.apiKeySaveError': 'Could not save the API key.',
+      'settings.credits': 'Based on Tiktok-Live-Chat-Overlay by Rizki Fadhillah',
       'settings.clearChat': 'Clear chat',
       'settings.clearChatTitle': 'Remove all messages from the feed (live connections stay active)',
       'shortcuts.help': '<div class="shortcut-group"><span class="shortcut-heading">Any time</span>'
@@ -156,6 +157,7 @@
       'settings.apiKeyEmpty': 'Masukkan kunci API terlebih dahulu.',
       'settings.apiKeyInvalid': 'Kunci API tersebut tidak valid.',
       'settings.apiKeySaveError': 'Tidak dapat menyimpan kunci API.',
+      'settings.credits': 'Berdasarkan Tiktok-Live-Chat-Overlay karya Rizki Fadhillah',
       'settings.clearChat': 'Bersihkan chat',
       'settings.clearChatTitle': 'Hapus semua pesan dari feed (koneksi LIVE tetap aktif)',
       'shortcuts.help': '<div class="shortcut-group"><span class="shortcut-heading">Kapan saja</span>'
@@ -261,6 +263,7 @@
       'settings.apiKeyEmpty': 'API キーを入力してください。',
       'settings.apiKeyInvalid': 'API キーが無効です。',
       'settings.apiKeySaveError': 'API キーを保存できませんでした。',
+      'settings.credits': 'Tiktok-Live-Chat-Overlay (作者: Rizki Fadhillah) をベースにしています',
       'settings.clearChat': 'チャットをクリア',
       'settings.clearChatTitle': 'フィードからすべてのメッセージを削除します (LIVE 接続は維持されます)',
       'shortcuts.help': '<div class="shortcut-group"><span class="shortcut-heading">いつでも</span>'

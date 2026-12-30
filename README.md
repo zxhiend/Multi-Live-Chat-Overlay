@@ -130,5 +130,5 @@ Jalankan.cmd
 
 ## Credits
 
-Original app, UI, and watermark: **Rizki Fadhillah** — [rizkif-com/Tiktok-Live-Chat-Overlay](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay).  
+Original app, UI, and branding: **Rizki Fadhillah** — [rizkif-com/Tiktok-Live-Chat-Overlay](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay).  
 Fork maintained by [zxhiend](https://github.com/zxhiend).

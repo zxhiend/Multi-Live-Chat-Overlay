@@ -47,20 +47,6 @@
 .resize-help { margin-left: auto; margin-right: 10px; color: #5f626d; font-size: var(--fs-xs); }
 .panel { border-width: 2px; }
 .panel:hover { border-color: #ffffff38; }
-.creator-watermark {
-  margin-left: auto;
-  margin-right: 8px;
-  color: #ffffff72;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: .35px;
-  pointer-events: none;
-  white-space: nowrap;
-  text-shadow: 0 1px 3px #000;
-}
-@media (max-width: 360px) {
-  .creator-watermark { max-width: 72px; overflow: hidden; text-overflow: ellipsis; }
-}
 .settings select { justify-self: start; padding: 3px 7px; border: 1px solid #ffffff25; border-radius: 7px; background: #ffffff0d; color: #fff; font: inherit; cursor: pointer; }
 .settings select option { background: #181920; color: #fff; }
 .api-key-setting { margin: 9px 0 3px; padding-top: 9px; border-top: 1px solid #ffffff12; }
@@ -74,3 +60,4 @@
 .api-key-row button:disabled { opacity: .45; cursor: default; }
 .api-key-status { margin: 5px 0 0; color: #8f929e; font-size: var(--fs-xs); line-height: 1.35; }
 .api-key-status.error { color: #ff8299; }
+.settings-credits { margin: 12px 0 2px; padding-top: 9px; border-top: 1px solid #ffffff12; color: #777b87; font-size: var(--fs-xs); line-height: 1.4; }

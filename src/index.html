@@ -5,7 +5,7 @@
   <title>Multi Live Chat Overlay</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="controls.css"><link rel="stylesheet" href="multi.css">
 </head><body>
 <main class="panel">
-  <header class="titlebar"><div class="brand"><i></i><b>LIVE</b><span id="duration">00:00:00</span></div><div class="creator-watermark">Rizki Fadhillah</div><span id="pinned-indicator" class="pinned-indicator" hidden data-i18n-title="pinned.title" title="Pinned: click-through is active (Ctrl + Shift + X to turn it off · Ctrl + Shift + wheel scrolls chat)">📌 <span class="pin-text" data-i18n="pinned.text">Pinned</span></span><div class="actions"><button id="min" data-i18n-title="window.minimize" title="Minimize">—</button><button id="close" data-i18n-title="window.close" title="Close">×</button></div></header>
+  <header class="titlebar"><div class="brand"><i></i><b>LIVE</b><span id="duration">00:00:00</span></div><span id="pinned-indicator" class="pinned-indicator" hidden data-i18n-title="pinned.title" title="Pinned: click-through is active (Ctrl + Shift + X to turn it off · Ctrl + Shift + wheel scrolls chat)">📌 <span class="pin-text" data-i18n="pinned.text">Pinned</span></span><div class="actions"><button id="min" data-i18n-title="window.minimize" title="Minimize">—</button><button id="close" data-i18n-title="window.close" title="Close">×</button></div></header>
   <section id="setup" class="setup"><div class="setup-head"><label data-i18n="setup.title">Add LIVE source</label><button id="setup-toggle" data-i18n-title="setup.toggle" title="Minimize source section">⌃</button></div><div id="setup-content"><form id="form"><div class="source-form"><select id="platform"><option value="tiktok">TikTok</option><option value="youtube">YouTube</option><option value="twitch">Twitch</option></select><input id="target" data-i18n-placeholder="setup.placeholder" placeholder="LIVE username or URL" required><button id="connect" data-i18n="setup.add">Add</button></div><p id="error"></p></form><div id="sources" class="sources"></div></div></section>
   <section class="statusbar"><div id="status" class="status idle"><i></i><span data-i18n="status.idle">No streams yet</span></div><button id="gear" data-i18n-title="settings.title" title="Overlay settings">⚙</button></section>
   <section id="platform-stats" class="platform-stats" hidden></section>
@@ -34,6 +34,7 @@
     </div>
     <button id="clear-chat" class="settings-action" data-i18n-title="settings.clearChatTitle" title="Remove all messages from the feed (live connections stay active)" data-i18n="settings.clearChat">Clear chat</button>
     <div class="shortcut-help" data-i18n-html="shortcuts.help">Click-through: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd> · Show overlay: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd></div>
+    <p class="settings-credits" data-i18n="settings.credits">Based on Tiktok-Live-Chat-Overlay by Rizki Fadhillah</p>
   </section>
   <section id="feed" class="feed"><div id="empty" class="empty"><strong>•••</strong><p data-i18n="empty.text">Comments will appear here</p></div></section>
   <footer><span id="count">0 comments</span><span class="resize-help" data-i18n="footer.resize">↘ resize</span><button id="disconnect-all" hidden data-i18n="footer.disconnectAll">Disconnect all</button></footer>
