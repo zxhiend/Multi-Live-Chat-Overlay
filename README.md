@@ -26,6 +26,38 @@ Portable builds are on [Releases](https://github.com/zxhiend/Multi-Live-Chat-Ove
 
 The build is portable (no installer) and unsigned, so Windows SmartScreen may show a warning on first launch.
 
+## TikTok connection and Euler Stream
+
+TikTok uses the unofficial [`tiktok-live-connector`](https://www.npmjs.com/package/tiktok-live-connector) package, which gets its signed TikTok WebSocket URL from [Euler Stream](https://www.eulerstream.com). Neither this fork nor the upstream project includes an Euler Stream API key, so TikTok normally connects on Euler Stream's anonymous tier. YouTube and Twitch do not use Euler Stream.
+
+- If TikTok fails with `[Sign Error] ... status 401` and a message like **"Anonymous access is not available from your network"**, Euler Stream is refusing anonymous signing from that network. This is common on VPNs, proxies, and shared or flagged IPs; switching networks or turning off a VPN may work.
+- To use an API key, create a free one at [eulerstream.com](https://www.eulerstream.com) and launch the overlay with `SIGN_API_KEY` set before the process starts:
+
+  ```bat
+  set SIGN_API_KEY=your_key_here
+  "Multi Live Chat Overlay.exe"
+  ```
+
+  The key is read by `tiktok-live-connector` from the environment (`SIGN_API_KEY`); there is no key field in Settings yet. `SIGN_API_URL` can point at a different compatible sign server. A user-level environment variable also works, but restart the app after changing it.
+
+**Does every chat message count as a request? No.** Once TikTok is connected, chat, gifts, likes, joins, and viewer updates are pushed over the already-open TikTok WebSocket. They do not call Euler Stream, so a busy stream with thousands of messages still uses no extra requests.
+
+Requests are HTTP API calls to Euler Stream, mainly the signing/connect step:
+
+- **1 request per normal TikTok connection** (occasionally 2 if the room-ID lookup falls back to Euler Stream). Room info is fetched directly from TikTok.
+- **Every reconnect, new connection attempt, or additional TikTok source** uses requests again.
+- The **distinct LIVE rooms/day** quota counts each room the first time it is connected in a UTC day. Reconnecting to the same room does not consume another room, but the reconnect still uses a signing request.
+- YouTube and Twitch do not use Euler Stream at all.
+
+Current Euler Stream limits:
+
+- Anonymous (no API key, per network/IP): **5 requests/minute, 30/hour, 100/day**
+- Free Euler Stream API key (Community plan): **1,500 requests/day, 100 distinct LIVE rooms/day, 25 concurrent LIVE WebSockets**
+- Exceeding the request limit returns HTTP **429**; exceeding distinct daily rooms closes the WebSocket with **4429**
+- A network refused with **401** gets none of the anonymous allowance; it must use an API key (or a different network)
+
+Euler Stream controls these limits and can change them; see the [rate-limit docs](https://www.eulerstream.com/docs/api/rate-limits) and [pricing](https://www.eulerstream.com/pricing). The anonymous per-minute/hour/day values above are what Euler Stream's public rate-limit endpoint reports for anonymous connections.
+
 ## Shortcuts
 
 | Shortcut | Action |
@@ -87,7 +119,7 @@ Jalankan.cmd
 - Viewer counts may lag a few seconds after connecting; YouTube is polled every 10 seconds, Twitch every 15.
 - Twitch top gifters counts Bits from cheers. Subscriptions and resubscriptions are shown in the feed but aren't added to the gifter total because Twitch chat events don't include their price.
 - Not affiliated with, sponsored by, or endorsed by TikTok/ByteDance, YouTube/Google, or Twitch. The app never asks for account passwords and only reads publicly available LIVE activity.
-- No test or lint setup yet; `clean-dist.cjs` only clears old build output.
+- No lint setup yet; `npm test` covers the tracker modules and `clean-dist.cjs` only clears old build output.
 
 ## Credits
 
