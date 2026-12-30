@@ -50,7 +50,7 @@
 .settings select { justify-self: start; padding: 3px 7px; border: 1px solid #ffffff25; border-radius: 7px; background: #ffffff0d; color: #fff; font: inherit; cursor: pointer; }
 .settings select option { background: #181920; color: #fff; }
 .api-key-setting { margin: 9px 0 3px; padding-top: 9px; border-top: 1px solid #ffffff12; }
-.api-key-label { display: block; margin-bottom: 5px; color: #c2c5cd; font-size: var(--fs-ui); }
+.settings .api-key-label { display: block; margin: 0 0 5px; color: #c2c5cd; font-size: var(--fs-ui); }
 .api-key-row { display: flex; align-items: center; gap: 5px; }
 .api-key-row input { flex: 1; min-width: 0; padding: 5px 7px; border: 1px solid #ffffff25; border-radius: 7px; outline: 0; background: #ffffff0d; color: #fff; font-size: var(--fs-sm); }
 .api-key-row input:focus { border-color: #25f4ee80; }

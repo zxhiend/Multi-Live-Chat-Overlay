@@ -24,9 +24,9 @@
     <label><span data-i18n="settings.showTopGifters">Show top gifters</span> <input id="show-top-gifters" type="checkbox" checked></label>
     <label data-i18n-title="settings.languageTitle" title="Interface language"><span data-i18n="settings.language">Language</span> <select id="language"></select></label>
     <div class="api-key-setting">
-      <span class="api-key-label" data-i18n-title="settings.apiKeyTitle" title="Optional Euler Stream API key for TikTok signing. Get a free key at eulerstream.com; saved encrypted on this PC."><span data-i18n="settings.apiKey">Euler Stream API key</span></span>
+      <label class="api-key-label" for="api-key-input" data-i18n-title="settings.apiKeyTitle" title="Optional Euler Stream API key for TikTok signing. Get a free key at eulerstream.com; saved encrypted on this PC when secure storage is available."><span data-i18n="settings.apiKey">Euler Stream API key</span></label>
       <div class="api-key-row">
-        <input id="api-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="Paste free key from eulerstream.com">
+        <input id="api-key-input" type="password" autocomplete="off" spellcheck="false" aria-describedby="api-key-status" placeholder="Paste free key from eulerstream.com">
         <button id="api-key-save" type="button" disabled data-i18n="settings.apiKeySave">Save</button>
         <button id="api-key-clear" type="button" disabled data-i18n="settings.apiKeyClear">Clear</button>
       </div>

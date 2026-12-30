@@ -39,7 +39,11 @@ export function createApiKeyStore(filePath, safeStorage) {
     save(rawKey) {
       const key = normalizeApiKey(rawKey);
       if (!key) throw invalidKeyError();
-      if (!canEncrypt()) return { persisted: false };
+      if (!canEncrypt()) {
+        // Do not leave an older stored key behind when the new key cannot be persisted.
+        try { fs.rmSync(filePath, { force: true }); } catch {}
+        return { persisted: false };
+      }
       const dir = path.dirname(filePath);
       const tempPath = `${filePath}.${process.pid}.tmp`;
       try {

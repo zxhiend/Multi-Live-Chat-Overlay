@@ -51,10 +51,13 @@ test('API key store encrypts at rest, round-trips, and clears', () => {
 test('API key store never writes plaintext when secure storage is unavailable', () => {
   const { dir, file } = tempFile();
   try {
-    const store = createApiKeyStore(file, { isEncryptionAvailable: () => false });
-    assert.deepEqual(store.save('secret-key'), { persisted: false });
+    const store = createApiKeyStore(file, fakeSafeStorage);
+    store.save('old-secret');
+    assert.equal(fs.existsSync(file), true);
+    const unavailable = createApiKeyStore(file, { isEncryptionAvailable: () => false });
+    assert.deepEqual(unavailable.save('secret-key'), { persisted: false });
     assert.equal(fs.existsSync(file), false);
-    assert.equal(store.load(), '');
+    assert.equal(unavailable.load(), '');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
