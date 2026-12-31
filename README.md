@@ -2,7 +2,7 @@
 
 A transparent desktop overlay that puts TikTok LIVE, YouTube Live, and Twitch chat in one click-through window. Built with Electron, for Windows 10/11.
 
-![Overlay preview](docs/Screenshot.png?v=3.4.0)
+![Overlay preview](docs/Screenshot-3.4.0.png)
 
 Portable builds are on [Releases](https://github.com/zxhiend/Multi-Live-Chat-Overlay/releases/latest). This is a desktop-focused fork of [rizkif-com/Tiktok-Live-Chat-Overlay](https://github.com/rizkif-com/Tiktok-Live-Chat-Overlay) by Rizki Fadhillah.
 
@@ -82,7 +82,7 @@ src/
 test/tracker.test.mjs
 test/api-key.test.mjs
 scripts/clean-dist.cjs
-docs/Screenshot.png
+docs/Screenshot-3.4.0.png
 Jalankan.cmd
 ```
 
